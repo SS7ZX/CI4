@@ -3,7 +3,7 @@
 ## Current state
 
 - Branch: `audit/hardening-20261208`.
-- Current phase: Phase 0 complete; Phase 1 dependency finding is next.
+- Current phase: Phase 1 in progress; the dependency advisory is fixed and verified.
 - Worktree was already dirty before the audit began. The branch carries those existing changes; they are not attributed to this audit.
 - No production services, credentials, user data, or paid APIs were accessed.
 
@@ -39,9 +39,27 @@
 - Jooble's API contract remains unverified against official documentation and active credentials.
 - `package.json` invokes Tailwind CLI; do not describe the current build as Vite without new repository evidence.
 
+## Phase 1 — Security audit
+
+### Completed
+
+- Fixed `DEP-001` by updating `codeigniter4/framework` from v4.7.5 to v4.7.7. The existing `composer.json` constraint remains unchanged.
+- Post-update `composer audit --no-interaction`: passed; no security vulnerability advisories found.
+- `composer validate --no-check-publish`: passed.
+- Post-update PHPUnit: passed, 131 tests and 1,029 assertions.
+- Post-update JavaScript tests: passed, 48 tests.
+- Post-update PHP syntax validation: passed for 246 application PHP files.
+- The read-only route review found no missing route authentication, CV ownership, or admin-role check. See `ROUTE-MATRIX.md`; this does not replace dedicated cross-user feature tests.
+
+### Remaining
+
+- Continue with targeted security tests for authentication/session behavior, IDOR across CV/job/payment resources, CSRF/HTMX, output encoding/PDF, file handling, payment state transitions, AI/SSRF/streaming, Jooble data minimization, headers/error disclosure, secrets, database lifecycle, and service-worker privacy.
+- Resolve or document availability gaps for PHPStan, coding-style tools, and secret scanning.
+- Do not claim a full security audit until these checks and regression tests are complete.
+
 ## Open findings
 
-- `DEP-001` — CodeIgniter framework 4.7.5 is below the security-advisory fixed version 4.7.6.
+- No application-level security finding is verified by the bounded read-only review so far. The broader Phase 1 checks remain incomplete.
 
 ## Decisions and assumptions
 
@@ -57,6 +75,12 @@
 | `composer install --no-interaction --prefer-dist` | Passed; no package changes |
 | `npm ci --no-audit --no-fund` | Passed; install-script approval warning for `@parcel/watcher` |
 | `composer audit --no-interaction` | Failed; four advisories for CodeIgniter 4.7.5 |
+| `composer update codeigniter4/framework --with-dependencies --no-interaction --prefer-dist` | Updated framework from 4.7.5 to 4.7.7 |
+| Post-update `composer audit --no-interaction` | Passed; no advisories |
+| `composer validate --no-check-publish` | Passed |
+| Post-update PHPUnit | Passed; 131 tests, 1,029 assertions |
+| Post-update JavaScript suite | Passed; 48 tests |
+| Post-update PHP syntax validation | Passed; 246 files |
 | `npm audit --audit-level=low` | Passed; zero vulnerabilities |
 | `npm run build` | Passed |
 | `node --test tests/javascript/*.test.cjs` | Passed; 48 tests |
@@ -68,6 +92,6 @@
 
 ## Next actions
 
-1. Update CodeIgniter to a non-advisory version permitted by the existing `^4.7` constraint.
-2. Re-run dependency audit, build, PHP lint, JavaScript tests, and PHPUnit.
-3. Begin remaining security and reliability audits using fakes and targeted regression tests.
+1. Add targeted authorization and privacy regression tests using the repository test harness and fakes.
+2. Continue Phase 1 and record each verified issue and its test evidence.
+3. Add analysis/test tooling only when its required baseline is clear; do not contact production services.
