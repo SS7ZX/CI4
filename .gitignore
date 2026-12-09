@@ -116,3 +116,7 @@ _modules/*
 
 /results/
 /phpunit.xml
+
+# PHP CS Fixer configuration
+/.php-cs-fixer.cache
+/.php-cs-fixer.php

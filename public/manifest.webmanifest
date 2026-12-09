@@ -1,0 +1,19 @@
+{
+  "name": "CV Maker",
+  "short_name": "CV Maker",
+  "description": "Buat, tata, dan unduh CV profesional dalam format PDF.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f0e8",
+  "theme_color": "#a98b4f",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

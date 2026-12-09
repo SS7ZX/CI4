@@ -12,7 +12,7 @@ use UnexpectedValueException;
 final class ThemeRegistry
 {
     private const LAYOUTS = ['single-column', 'sidebar', 'compact', 'editorial', 'split'];
-    private const FONT_FAMILIES = ['CVMaker Sans'];
+    private const FONT_FAMILIES = ['CVMaker Sans', 'Arial'];
     private const CACHE_TTL = 300;
 
     /**
@@ -46,8 +46,12 @@ final class ThemeRegistry
                 throw new RuntimeException('File konfigurasi tema tidak dapat dibaca: ' . $themeFile);
             }
             $fingerprintParts[] = hash('sha256', $contents);
-            foreach (['template.php', 'style.css'] as $requiredFile) {
-                $fingerprintParts[] = (string) is_file(dirname($themeFile) . DIRECTORY_SEPARATOR . $requiredFile);
+            $directory = dirname($themeFile);
+            $stylesheet = $this->stylesheetPath($directory, basename($directory));
+            foreach ([$directory . DIRECTORY_SEPARATOR . 'template.php', $stylesheet] as $requiredFile) {
+                $fingerprintParts[] = is_file($requiredFile)
+                    ? hash_file('sha256', $requiredFile)
+                    : false;
             }
         }
         $cacheKey = 'cv-themes-' . hash('sha256', implode('|', $fingerprintParts));
@@ -93,7 +97,7 @@ final class ThemeRegistry
                 return [
                     ...$theme,
                     'template_path'   => $directory . DIRECTORY_SEPARATOR . 'template.php',
-                    'stylesheet_path' => $directory . DIRECTORY_SEPARATOR . 'style.css',
+                    'stylesheet_path' => $this->stylesheetPath($directory, $key),
                 ];
             }
         }
@@ -163,10 +167,14 @@ final class ThemeRegistry
             throw new UnexpectedValueException('Palet warna tema tidak boleh memiliki warna duplikat: ' . $themeFile);
         }
 
-        foreach (['template.php', 'style.css'] as $requiredFile) {
+        foreach (['template.php'] as $requiredFile) {
             if (! is_file(dirname($themeFile) . DIRECTORY_SEPARATOR . $requiredFile) || ! is_readable(dirname($themeFile) . DIRECTORY_SEPARATOR . $requiredFile)) {
                 throw new UnexpectedValueException('File tema wajib tidak tersedia: ' . $themeFile);
             }
+        }
+        $stylesheetPath = $this->stylesheetPath(dirname($themeFile), $theme['key']);
+        if (! is_file($stylesheetPath) || ! is_readable($stylesheetPath)) {
+            throw new UnexpectedValueException('Stylesheet tema wajib tidak tersedia: ' . $themeFile);
         }
 
         return [
@@ -214,5 +222,12 @@ final class ThemeRegistry
         }
 
         return true;
+    }
+
+    private function stylesheetPath(string $directory, string $key): string
+    {
+        return $key === 'ats-classic'
+            ? ROOTPATH . 'resources' . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'cv-ats-classic.css'
+            : $directory . DIRECTORY_SEPARATOR . 'style.css';
     }
 }

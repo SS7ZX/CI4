@@ -17,6 +17,11 @@ final class DompdfRenderer implements PdfRendererInterface
         ['weight' => 'bold', 'style' => 'italic', 'file' => 'DejaVuSans-BoldOblique.ttf'],
     ];
 
+    private const ATS_FONT_STYLES = [
+        ['weight' => 'normal', 'file' => 'arimo-regular.ttf'],
+        ['weight' => 'bold', 'file' => 'arimo-bold.ttf'],
+    ];
+
     public function render(string $html, string $paperSize = 'a4'): string
     {
         return $this->renderWithPageCount($html, $paperSize)->contents;
@@ -50,19 +55,42 @@ final class DompdfRenderer implements PdfRendererInterface
         $options->setAllowedProtocols(['file://']);
 
         $dompdf = new Dompdf($options);
+        $isAtsTemplate = str_contains($html, 'cv-document--theme-ats-classic');
         foreach (self::FONT_STYLES as $style) {
             $fontFile = $vendorFontDirectory . DIRECTORY_SEPARATOR . $style['file'];
             if (! is_file($fontFile)) {
                 throw new RuntimeException('Font bawaan Dompdf tidak ditemukan: ' . $style['file']);
             }
 
-            $registered = $dompdf->getFontMetrics()->registerFont([
-                'family' => 'CVMaker Sans',
-                'weight' => $style['weight'],
-                'style'  => $style['style'],
-            ], 'file://' . str_replace('\\', '/', $fontFile));
-            if (! $registered) {
-                throw new RuntimeException('Font CV Maker tidak dapat didaftarkan: ' . $style['file']);
+            $families = $isAtsTemplate ? ['CVMaker Sans'] : ['CVMaker Sans', 'Arial'];
+            foreach ($families as $family) {
+                $registered = $dompdf->getFontMetrics()->registerFont([
+                    'family' => $family,
+                    'weight' => $style['weight'],
+                    'style'  => $style['style'],
+                ], 'file://' . str_replace('\\', '/', $fontFile));
+                if (! $registered) {
+                    throw new RuntimeException('Font CV Maker tidak dapat didaftarkan: ' . $style['file']);
+                }
+            }
+        }
+
+        if ($isAtsTemplate) {
+            $atsFontDirectory = ROOTPATH . 'resources' . DIRECTORY_SEPARATOR . 'fonts';
+            foreach (self::ATS_FONT_STYLES as $style) {
+                $fontFile = $atsFontDirectory . DIRECTORY_SEPARATOR . $style['file'];
+                if (! is_file($fontFile)) {
+                    throw new RuntimeException('Font Arimo berlisensi tidak ditemukan: ' . $style['file']);
+                }
+
+                $registered = $dompdf->getFontMetrics()->registerFont([
+                    'family' => 'Arimo',
+                    'weight' => $style['weight'],
+                    'style'  => 'normal',
+                ], 'file://' . str_replace('\\', '/', $fontFile));
+                if (! $registered) {
+                    throw new RuntimeException('Font Arimo tidak dapat didaftarkan: ' . $style['file']);
+                }
             }
         }
 

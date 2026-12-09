@@ -1,27 +1,69 @@
 <!doctype html>
 <html lang="<?= esc(service('request')->getLocale()) ?>">
 <head>
+<?php
+$requestPath = trim(service('request')->getUri()->getPath(), '/');
+$canonicalPath = $requestPath === '' ? '' : $requestPath;
+$canonicalUrl = base_url($canonicalPath);
+$robotsDirective = str_starts_with($requestPath, 'dashboard')
+    || str_starts_with($requestPath, 'password')
+    || str_starts_with($requestPath, 'login')
+    || str_starts_with($requestPath, 'register')
+    ? 'noindex,nofollow'
+    : 'index,follow';
+?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<?= esc(lang('App.home_description')) ?>">
+    <meta name="robots" content="<?= esc($robotsDirective, 'attr') ?>">
+    <meta name="application-name" content="<?= esc(lang('App.app_name')) ?>">
+    <meta name="theme-color" content="#f4f0e8" data-light-color="#f4f0e8" data-dark-color="#0e0e10">
+    <meta name="color-scheme" content="light dark">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="<?= esc(lang('App.app_name')) ?>">
+    <meta property="og:title" content="<?= esc($title ?? lang('App.home_title')) ?>">
+    <meta property="og:description" content="<?= esc(lang('App.home_description')) ?>">
+    <meta property="og:url" content="<?= esc($canonicalUrl, 'attr') ?>">
+    <meta property="og:image" content="<?= esc(base_url('assets/icon.svg'), 'attr') ?>">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="<?= esc($title ?? lang('App.home_title')) ?>">
+    <meta name="twitter:description" content="<?= esc(lang('App.home_description')) ?>">
+    <meta name="twitter:image" content="<?= esc(base_url('assets/icon.svg'), 'attr') ?>">
+    <link rel="canonical" href="<?= esc($canonicalUrl, 'attr') ?>">
+    <link rel="alternate" hreflang="id-ID" href="<?= esc($canonicalUrl, 'attr') ?>">
+    <link rel="manifest" href="<?= esc(base_url('manifest.webmanifest'), 'attr') ?>">
+    <link rel="icon" href="<?= esc(base_url('assets/icon.svg'), 'attr') ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<?= esc(base_url('assets/icon.svg'), 'attr') ?>">
     <meta
         name="csrf-token"
         content="<?= esc(csrf_hash(), 'attr') ?>"
+        data-version="<?= esc((string) csrf_token_version(), 'attr') ?>"
         data-field-name="<?= esc(csrf_token(), 'attr') ?>"
         data-header-name="<?= esc(config(\Config\Security::class)->headerName, 'attr') ?>"
     >
+    <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
     <title><?= esc($title ?? lang('App.app_name')) ?></title>
     <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/app.css">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink antialiased">
+    <noscript>
+        <div class="border-b border-amber-700 bg-amber-50 px-4 py-3 text-center text-sm text-amber-950" role="alert">
+            <?= esc(lang('App.noscript_message')) ?>
+        </div>
+    </noscript>
     <div class="motion-progress-line" data-motion-progress aria-hidden="true"></div>
     <div class="flex min-h-screen flex-col" x-data="{ menuOpen: false }">
         <a class="sr-only rounded-md bg-paper px-4 py-2 text-accent-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:outline-2 focus:outline-offset-2 focus:outline-accent-700" href="#content"><?= esc(lang('App.skip_content')) ?></a>
         <header class="border-b border-line bg-canvas" data-view-topbar>
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <a class="inline-flex items-center gap-3 rounded-md text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(site_url('/')) ?>">
-                    <span class="flex size-9 items-center justify-center rounded-md bg-accent-700 text-sm font-semibold tracking-tight text-white" aria-hidden="true">CV</span>
+                    <span class="flex size-9 items-center justify-center rounded-md bg-ink text-sm font-semibold tracking-tight text-canvas" aria-hidden="true">CV</span>
                     <span class="text-base font-semibold tracking-tight"><?= esc(lang('App.app_name')) ?></span>
                 </a>
                 <button
@@ -33,36 +75,6 @@
                 >
                     <?= esc(lang('App.menu')) ?>
                 </button>
-                <div class="ml-auto flex items-center gap-2 md:ml-0">
-                    <button
-                        class="ui-icon-button"
-                        type="button"
-                        data-theme-toggle
-                        data-label-light="<?= esc(lang('App.theme_light')) ?>"
-                        data-label-dark="<?= esc(lang('App.theme_dark')) ?>"
-                        aria-label="<?= esc(lang('App.theme_toggle')) ?>"
-                        aria-pressed="false"
-                    >
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <circle cx="12" cy="12" r="3.5"></circle>
-                            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
-                        </svg>
-                        <span class="sr-only" data-theme-label><?= esc(lang('App.theme_toggle')) ?></span>
-                    </button>
-                    <button
-                        class="ui-icon-button"
-                        type="button"
-                        data-command-open
-                        aria-label="<?= esc(lang('App.command_open')) ?>"
-                        title="<?= esc(lang('App.command_shortcut')) ?>"
-                    >
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <circle cx="11" cy="11" r="6"></circle>
-                            <path d="m16 16 4 4"></path>
-                        </svg>
-                        <span class="sr-only"><?= esc(lang('App.command_open')) ?></span>
-                    </button>
-                </div>
                 <nav
                     class="w-full border-t border-line pt-3 md:w-auto md:border-0 md:pt-0"
                     id="main-navigation"
@@ -105,7 +117,7 @@
                                 <span class="nav-active-indicator" aria-hidden="true"></span>
                             <?php endif; ?>
                         </a>
-                        <a class="nav-item relative inline-flex min-h-10 items-center rounded-md bg-accent-700 px-3 text-sm font-medium text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900"
+                        <a class="nav-item atelier-secondary-action relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
                             href="<?= esc(url_to('register')) ?>" hx-boost="true" data-nav-key="register">
                             <?= esc(lang('Auth.register')) ?>
                             <?php if (trim(service('request')->getUri()->getPath(), '/') === 'register'): ?>
@@ -114,6 +126,36 @@
                         </a>
                     <?php endif; ?>
                 </nav>
+                <div class="ml-auto flex items-center gap-2">
+                    <button
+                        class="ui-icon-button"
+                        type="button"
+                        data-theme-toggle
+                        data-label-light="<?= esc(lang('App.theme_light')) ?>"
+                        data-label-dark="<?= esc(lang('App.theme_dark')) ?>"
+                        aria-label="<?= esc(lang('App.theme_toggle')) ?>"
+                        aria-pressed="false"
+                    >
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3.5"></circle>
+                            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+                        </svg>
+                        <span class="sr-only" data-theme-label><?= esc(lang('App.theme_toggle')) ?></span>
+                    </button>
+                    <button
+                        class="ui-icon-button"
+                        type="button"
+                        data-command-open
+                        aria-label="<?= esc(lang('App.command_open')) ?>"
+                        title="<?= esc(lang('App.command_shortcut')) ?>"
+                    >
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6"></circle>
+                            <path d="m16 16 4 4"></path>
+                        </svg>
+                        <span class="sr-only"><?= esc(lang('App.command_open')) ?></span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -207,5 +249,6 @@
     <script defer src="/assets/js/toast.js"></script>
     <script defer src="/assets/js/foundation.js"></script>
     <script defer src="/assets/js/alpine.min.js"></script>
+    <script defer src="/assets/js/pwa.js"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@
                 <label class="block text-sm font-medium" for="application-notes"><?= esc(lang('Jobs.application_notes')) ?>
                     <textarea class="mt-1 min-h-28 w-full rounded-md border border-line px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" id="application-notes" name="application_notes" maxlength="2000"><?= esc((string) ($applicationTracking['notes'] ?? '')) ?></textarea>
                 </label>
-                <button class="min-h-11 rounded-md bg-accent-700 px-4 text-sm font-medium text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit"><?= esc(lang('Jobs.update_application')) ?></button>
+                <button class="atelier-secondary-action min-h-11 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit"><?= esc(lang('Jobs.update_application')) ?></button>
             </form>
             <?php if (! empty($applicationTracking['status_changed_at'])): ?>
                 <p class="mt-3 text-sm text-muted"><?= esc(lang('Jobs.application_last_changed', [(string) $applicationTracking['status_changed_at']])) ?></p>

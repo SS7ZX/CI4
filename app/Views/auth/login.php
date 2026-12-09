@@ -39,8 +39,8 @@
                 </label>
             <?php endif; ?>
             <button class="motion-button min-h-12 w-full rounded-md bg-accent-700 px-4 font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900 disabled:cursor-wait disabled:opacity-70" type="submit" x-bind:disabled="pending" x-bind:aria-busy="pending.toString()">
-                <span class="motion-button-label" x-show="!pending"><?= esc(lang('Auth.login')) ?></span>
-                <span class="sr-only" x-cloak x-show="pending"><?= esc(lang('Auth.processingLogin')) ?></span>
+                <span class="motion-button-label" x-bind:hidden="!(!pending)"><?= esc(lang('Auth.login')) ?></span>
+                <span class="sr-only" x-cloak x-bind:hidden="!(pending)"><?= esc(lang('Auth.processingLogin')) ?></span>
             </button>
         </form>
 

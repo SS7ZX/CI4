@@ -13,7 +13,6 @@
     --duration-base: var(--dur-base);
     --duration-slow: var(--dur-slow);
     --duration-page: var(--dur-page);
-    --duration-auth-intro: 900ms;
     --duration-loader: 900ms;
     --duration-toast: 4s;
     --duration-highlight: 600ms;
@@ -162,12 +161,82 @@ html.ai-wizard-backward::view-transition-new(page-content) {
     --motion-duration-page: var(--duration-page);
     --motion-stagger: var(--stagger);
     --motion-brass: #a98b4f;
-    --motion-duration-auth-intro: var(--duration-auth-intro);
 }
 
 @view-transition {
     navigation: auto;
 }
+
+[data-view-topbar] {
+    view-transition-name: top-bar;
+}
+
+[data-view-content] {
+    view-transition-name: page-content;
+}
+
+[data-view-content] h1 {
+    view-transition-name: page-title;
+}
+
+[data-view-cv-preview] {
+    view-transition-name: cv-preview;
+}
+
+.motion-progress-native {
+    appearance: none;
+    background: var(--color-canvas);
+    border: 0;
+}
+
+.motion-progress-native::-webkit-progress-bar {
+    background: var(--color-canvas);
+}
+
+.motion-progress-native::-webkit-progress-value {
+    background: var(--color-accent-700);
+}
+
+.motion-progress-native::-moz-progress-bar {
+    background: var(--color-accent-700);
+}
+
+.reveal-stagger > :nth-child(1),
+.theme-card[data-reveal]:nth-child(6n + 1) { --i: 0; }
+.reveal-stagger > :nth-child(2),
+.theme-card[data-reveal]:nth-child(6n + 2) { --i: 1; }
+.reveal-stagger > :nth-child(3),
+.theme-card[data-reveal]:nth-child(6n + 3) { --i: 2; }
+.reveal-stagger > :nth-child(4),
+.theme-card[data-reveal]:nth-child(6n + 4) { --i: 3; }
+.reveal-stagger > :nth-child(5),
+.theme-card[data-reveal]:nth-child(6n + 5) { --i: 4; }
+.reveal-stagger > :nth-child(6),
+.theme-card[data-reveal]:nth-child(6n) { --i: 5; }
+
+.theme-preview[data-theme-key="academic"],
+.theme-preview[data-theme-key="ats-classic"],
+.theme-preview[data-theme-key="professional"] {
+    --theme-preview-accent: #245b65;
+}
+.theme-preview[data-theme-key="classic-serif"] { --theme-preview-accent: #3f3a32; }
+.theme-preview[data-theme-key="compact"],
+.theme-preview[data-theme-key="minimal"],
+.theme-preview[data-theme-key="modern"] { --theme-preview-accent: #303a3a; }
+.theme-preview[data-theme-key="nordic"] { --theme-preview-accent: #374151; }
+.theme-preview[data-theme-key="skyline"] { --theme-preview-accent: #334155; }
+.theme-preview[data-theme-key="technical"] { --theme-preview-accent: #1f2937; }
+.theme-preview[data-theme-key="bold-header"] { --theme-preview-accent: #14532d; }
+.theme-preview[data-theme-key="designer"] { --theme-preview-accent: #0f766e; }
+.theme-preview[data-theme-key="editorial"] { --theme-preview-accent: #5b3a29; }
+.theme-preview[data-theme-key="elegant"] { --theme-preview-accent: #475569; }
+.theme-preview[data-theme-key="executive"] { --theme-preview-accent: #183a37; }
+.theme-preview[data-theme-key="launch"] { --theme-preview-accent: #b45309; }
+.theme-preview[data-theme-key="metro"] { --theme-preview-accent: #0f766e; }
+.theme-preview[data-theme-key="monogram"] { --theme-preview-accent: #1e3a8a; }
+.theme-preview[data-theme-key="portfolio"] { --theme-preview-accent: #7c2d12; }
+.theme-preview[data-theme-key="split"],
+.theme-preview[data-theme-key="studio"] { --theme-preview-accent: #1f2937; }
 
 ::view-transition-old(root) {
     animation: motion-page-exit var(--duration-fast) var(--ease-standard) both;
@@ -400,7 +469,7 @@ html.motion-first-navigation .nav-item {
 }
 
 .auth-paper {
-    animation: fade-rise var(--motion-duration-auth-intro) var(--ease-out-expo) both;
+    animation: fade-rise var(--duration-slow) var(--ease-out-expo) both;
     aspect-ratio: 0.72;
     background: #fffefa;
     border: 1px solid var(--color-line);
@@ -601,10 +670,10 @@ html.motion-first-navigation .nav-item {
     bottom: 1rem;
     display: grid;
     gap: 0.5rem;
-    max-width: min(24rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
     position: fixed;
     right: 1rem;
-    width: 100%;
+    width: min(24rem, calc(100vw - 2rem));
     z-index: 80;
 }
 
@@ -632,6 +701,10 @@ html.motion-first-navigation .nav-item {
 }
 
 .motion-toast:hover .motion-toast-countdown {
+    animation-play-state: paused;
+}
+
+.motion-toast-countdown.is-paused {
     animation-play-state: paused;
 }
 
@@ -770,36 +843,23 @@ html.motion-first-navigation .nav-item {
     display: flex;
     inset: 0;
     position: fixed;
-    transition: opacity var(--duration-base) var(--ease-standard);
 }
 
-.motion-drawer-enter-active,
-.motion-drawer-leave-active {
-    transition: opacity var(--duration-base) var(--ease-standard);
-}
-
-.motion-drawer-enter-start,
-.motion-drawer-leave-end {
-    opacity: 0;
-}
-
-.motion-drawer-enter-end,
-.motion-drawer-leave-start {
-    opacity: 1;
-}
-
-.motion-drawer-leave-active .theme-drawer-panel {
-    animation: drawer-exit var(--duration-base) var(--ease-standard) both;
+.theme-drawer-backdrop.is-open {
+    animation: drawer-backdrop-enter var(--duration-fast) var(--ease-standard) both;
 }
 
 .theme-drawer-panel {
-    animation: drawer-enter var(--duration-drawer) var(--ease-out-expo) both;
     height: 100%;
     margin-left: auto;
     max-width: min(44rem, 100%);
     overflow-y: auto;
     transform: translateX(0);
     width: 100%;
+}
+
+.theme-drawer-backdrop.is-open .theme-drawer-panel {
+    animation: drawer-enter var(--duration-base) var(--ease-out-expo) both;
 }
 
 .theme-drawer-panel.is-leaving {
@@ -820,6 +880,11 @@ html.motion-first-navigation .nav-item {
         opacity: 1;
         transform: translateX(0);
     }
+}
+
+@keyframes drawer-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes drawer-exit {
@@ -871,6 +936,10 @@ html.motion-first-navigation .nav-item {
 .export-ledger-step.is-complete {
     background: var(--motion-brass);
     border-color: var(--motion-brass);
+}
+
+.export-ledger-step.ledger-progress-active::before {
+    transform: scaleX(1);
 }
 
 .export-stamp {
@@ -1155,42 +1224,31 @@ html.motion-first-navigation .nav-item {
     transform: translateY(1px);
 }
 
-.motion-step-enter-active,
-.motion-step-leave-active {
-    transition:
-        opacity var(--motion-duration-ui) var(--motion-ease-standard),
-        transform var(--motion-duration-ui) var(--motion-ease-out);
+.motion-builder-step.is-active {
+    animation: builder-step-enter var(--duration-base) var(--ease-out-expo) both;
 }
 
-.motion-step-enter-start,
-.motion-step-leave-end {
-    opacity: 0;
-    transform: translateY(0.5rem);
+.motion-export-dialog.is-open {
+    animation: export-dialog-backdrop-enter var(--duration-fast) var(--ease-standard) both;
 }
 
-.motion-step-enter-end,
-.motion-step-leave-start {
-    opacity: 1;
-    transform: translateY(0);
+.motion-export-dialog.is-open > section {
+    animation: export-dialog-enter var(--duration-base) var(--ease-out-expo) both;
 }
 
-.motion-dialog-enter-active,
-.motion-dialog-leave-active {
-    transition:
-        opacity var(--motion-duration-ui) var(--motion-ease-standard),
-        transform var(--motion-duration-ui) var(--motion-ease-out);
+@keyframes builder-step-enter {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.motion-dialog-enter-start,
-.motion-dialog-leave-end {
-    opacity: 0;
-    transform: translateY(0.5rem);
+@keyframes export-dialog-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-.motion-dialog-enter-end,
-.motion-dialog-leave-start {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes export-dialog-enter {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

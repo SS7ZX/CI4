@@ -4,7 +4,20 @@
 <?php
 $atsThemeCount = count(array_filter($themes, static fn (array $theme): bool => $theme['ats_friendly']));
 $featuredTheme = array_values(array_filter($themes, static fn (array $theme): bool => $theme['key'] === 'ats-classic'))[0];
+$structuredData = [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebApplication',
+    'name' => lang('App.app_name'),
+    'applicationCategory' => 'BusinessApplication',
+    'operatingSystem' => 'Web',
+    'description' => lang('App.home_description'),
+    'inLanguage' => 'id-ID',
+    'url' => base_url('/'),
+];
 ?>
+<script type="application/ld+json" {csp-script-nonce}>
+<?= json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>
+</script>
 <section class="home-hero overflow-hidden rounded-md border border-line" data-reveal>
     <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,0.82fr)]">
         <div class="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
@@ -45,6 +58,27 @@ $featuredTheme = array_values(array_filter($themes, static fn (array $theme): bo
     </div>
 </section>
 
+<section class="landing-proof border-b border-line" aria-label="<?= esc(lang('App.home_themes_title')) ?>" data-reveal>
+    <dl class="grid grid-cols-2 divide-x divide-line lg:grid-cols-4">
+        <div class="landing-proof__item px-4 py-5 sm:px-6">
+            <dt class="text-xs font-medium text-muted"><?= esc(lang('App.home_proof_themes')) ?></dt>
+            <dd class="mt-2 text-2xl font-semibold tracking-tight text-ink tabular-nums"><?= count($themes) ?></dd>
+        </div>
+        <div class="landing-proof__item px-4 py-5 sm:px-6">
+            <dt class="text-xs font-medium text-muted"><?= esc(lang('App.home_proof_ats')) ?></dt>
+            <dd class="mt-2 text-2xl font-semibold tracking-tight text-ink tabular-nums"><?= $atsThemeCount ?></dd>
+        </div>
+        <div class="landing-proof__item px-4 py-5 sm:px-6">
+            <dt class="text-xs font-medium text-muted"><?= esc(lang('App.home_proof_preview')) ?></dt>
+            <dd class="mt-2 text-sm font-semibold leading-6 text-ink"><?= esc(lang('App.home_secondary_action')) ?></dd>
+        </div>
+        <div class="landing-proof__item px-4 py-5 sm:px-6">
+            <dt class="text-xs font-medium text-muted"><?= esc(lang('App.home_proof_save')) ?></dt>
+            <dd class="mt-2 text-sm font-semibold leading-6 text-ink"><?= esc(lang('Auth.workspace_kicker')) ?></dd>
+        </div>
+    </dl>
+</section>
+
 <section class="home-process mt-12 border-y border-line sm:mt-16" aria-label="<?= esc(lang('App.home_process_title')) ?>" data-reveal>
     <ol class="grid sm:grid-cols-3">
         <?php foreach (lang('App.home_process') as $index => $item): ?>
@@ -54,6 +88,41 @@ $featuredTheme = array_values(array_filter($themes, static fn (array $theme): bo
             </li>
         <?php endforeach; ?>
     </ol>
+</section>
+
+<section class="landing-features mt-16 grid overflow-hidden border-y border-line sm:mt-20 lg:grid-cols-2" data-reveal>
+    <article class="landing-feature px-5 py-8 sm:px-8 sm:py-10 lg:border-r lg:border-line">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent-900"><?= esc(lang('App.home_ats_kicker')) ?></p>
+        <h2 class="landing-feature__title mt-4 max-w-xl text-3xl font-medium tracking-tight text-ink sm:text-4xl"><?= esc(lang('App.home_ats_title')) ?></h2>
+        <p class="mt-4 max-w-xl text-sm leading-7 text-muted"><?= esc(lang('App.home_ats_description')) ?></p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <?php foreach (lang('App.home_ats_points') as $point): ?>
+                <li class="landing-feature__point border-t border-line pt-3 text-sm leading-6 text-ink"><?= esc($point) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <a class="mt-7 inline-flex min-h-11 items-center rounded-md border border-ink px-4 text-sm font-semibold text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="#themes">
+            <?= esc(lang('App.home_ats_action')) ?>
+        </a>
+    </article>
+    <article class="landing-feature border-t border-line px-5 py-8 sm:px-8 sm:py-10 lg:border-t-0">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent-900"><?= esc(lang('App.home_ai_kicker')) ?></p>
+        <h2 class="landing-feature__title mt-4 max-w-xl text-3xl font-medium tracking-tight text-ink sm:text-4xl"><?= esc(lang('App.home_ai_title')) ?></h2>
+        <p class="mt-4 max-w-xl text-sm leading-7 text-muted"><?= esc(lang('App.home_ai_description')) ?></p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <?php foreach (lang('App.home_ai_points') as $point): ?>
+                <li class="landing-feature__point border-t border-line pt-3 text-sm leading-6 text-ink"><?= esc($point) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <?php if (auth()->loggedIn()): ?>
+            <a class="atelier-secondary-action mt-7 inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('cv-ai-start')) ?>">
+                <?= esc(lang('App.home_ai_action')) ?>
+            </a>
+        <?php else: ?>
+            <a class="atelier-secondary-action mt-7 inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('register')) ?>">
+                <?= esc(lang('App.home_ai_action')) ?>
+            </a>
+        <?php endif; ?>
+    </article>
 </section>
 
 <section class="mt-16 sm:mt-20" id="themes">
@@ -67,7 +136,7 @@ $featuredTheme = array_values(array_filter($themes, static fn (array $theme): bo
     </div>
     <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <?php foreach ($themes as $index => $theme): ?>
-            <li class="theme-card motion-card flex flex-col overflow-hidden border border-line bg-paper" data-reveal style="--motion-reveal-delay: <?= min(($index % 6) * 35, 175) ?>ms">
+            <li class="theme-card motion-card flex flex-col overflow-hidden border border-line bg-paper" data-reveal>
                 <?= view('themes/thumbnail', ['theme' => $theme, 'featured' => false, 'compact' => true]) ?>
                 <div class="flex flex-1 flex-col px-4 py-4 sm:px-5">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -94,11 +163,11 @@ $featuredTheme = array_values(array_filter($themes, static fn (array $theme): bo
         <p class="mt-2 text-sm leading-6 text-muted"><?= esc(lang('App.home_bottom_description')) ?></p>
     </div>
     <?php if (auth()->loggedIn()): ?>
-        <a class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900" href="<?= esc(url_to('dashboard')) ?>">
+        <a class="atelier-secondary-action inline-flex min-h-12 shrink-0 items-center justify-center rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('dashboard')) ?>">
             <?= esc(lang('App.home_primary_action')) ?>
         </a>
     <?php else: ?>
-        <a class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900" href="<?= esc(url_to('register')) ?>">
+        <a class="atelier-secondary-action inline-flex min-h-12 shrink-0 items-center justify-center rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('register')) ?>">
             <?= esc(lang('App.home_primary_action')) ?>
         </a>
     <?php endif; ?>

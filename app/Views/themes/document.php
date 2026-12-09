@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="<?= esc(service('request')->getLocale()) ?>">
+<html lang="<?= esc($locale) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,17 +8,17 @@
     <style {csp-style-nonce}>
         @page {
             size: <?= $paper === 'letter' ? 'letter' : 'A4' ?>;
-            margin: 0;
+            margin: <?= ($theme['key'] ?? '') === 'ats-classic' ? '25.4mm' : '0' ?>;
         }
         * {
             box-sizing: border-box;
         }
-        html,
-        body {
-            margin: 0;
+        html {
             min-height: 100%;
         }
         body {
+            margin: 0;
+            min-height: 100%;
             background: #f1f3f4;
             color: #202124;
             font-family: "CVMaker Sans", "DejaVu Sans", Arial, sans-serif;

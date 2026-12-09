@@ -6,6 +6,8 @@ use CodeIgniter\Shield\Models\UserIdentityModel;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Email\Email as EmailService;
+use CodeIgniter\I18n\Time;
+use CodeIgniter\Shield\Models\RememberModel;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -21,6 +23,13 @@ final class PasswordResetTest extends CIUnitTestCase
     use FeatureTestTrait;
 
     protected $namespace = ['CodeIgniter\\Settings', 'CodeIgniter\\Shield', 'App'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        service('throttler')->remove(md5('0.0.0.0'));
+    }
 
     protected function tearDown(): void
     {
@@ -48,6 +57,14 @@ final class PasswordResetTest extends CIUnitTestCase
         $request->assertRedirect();
         $this->assertStringContainsString('/password/reset-requested', (string) $request->getRedirectUrl());
 
+        $confirmation = $this->get('/password/reset-requested');
+        $confirmation->assertOK();
+        $this->assertStringContainsString('<title>' . esc(lang('Auth.checkYourEmail')) . '</title>', $confirmation->getBody());
+        $confirmation->assertSee(lang('Auth.checkYourEmail'));
+        $confirmation->assertSee(lang('Auth.confirmationNextSteps'));
+        $confirmation->assertSee(lang('Auth.requestAnotherReset'));
+        $confirmation->assertDontSee('reset-password@example.test');
+
         $identity = (new UserIdentityModel())
             ->where('user_id', $userId)
             ->where('type', 'password-reset')
@@ -71,6 +88,11 @@ final class PasswordResetTest extends CIUnitTestCase
         $reset->assertRedirect();
         $this->assertStringContainsString('/login', (string) $reset->getRedirectUrl());
 
+        $this->withSession($_SESSION);
+        $login = $this->get('/login');
+        $login->assertOK();
+        $login->assertSee(lang('Auth.passwordResetSuccess'));
+
         $userModel = model(UserModel::class);
         $user = $userModel->findById($userId);
         $this->assertNotNull($user);
@@ -86,6 +108,40 @@ final class PasswordResetTest extends CIUnitTestCase
         $reused->assertRedirect();
     }
 
+    public function testPasswordResetInvalidatesOtherAuthenticatedSessions(): void
+    {
+        $userId = $this->createUser('session-reset@example.test', 'sessionreset');
+        auth()->loginById($userId);
+        $this->withSession($_SESSION);
+        $otherSession = $_SESSION;
+        $authSessionField = setting('Auth.sessionConfig')['field'];
+        $this->assertArrayHasKey('credential_version', $otherSession[$authSessionField]);
+        $user = model(UserModel::class)->findById($userId);
+        $this->assertNotNull($user);
+        model(RememberModel::class)->rememberUser($user, 'reset-selector', 'hashed-validator', Time::now()->addDays(1)->toDateTimeString());
+        $token = 'session-reset-token-for-regression-test';
+        (new UserIdentityModel())->insert([
+            'user_id' => $userId,
+            'type'    => 'password-reset',
+            'secret'  => $token,
+            'expires' => Time::now()->addHours(1),
+        ]);
+
+        $reset = $this->withHeaders([
+            'X-CSRF-TOKEN' => csrf_hash(),
+            'Accept'       => 'text/html',
+        ])->post('/password/reset/' . $token, [
+            'password'         => 'ResetBaru!123',
+            'password_confirm' => 'ResetBaru!123',
+        ]);
+        $reset->assertRedirectTo('/login');
+        $this->assertSame(0, model(RememberModel::class)->where('user_id', $userId)->countAllResults());
+
+        $this->withSession($otherSession);
+        Services::resetSingle('auth');
+        $this->get('/dashboard')->assertRedirectTo('/login');
+    }
+
     public function testUnknownEmailReturnsTheSameResetRequestedResponse(): void
     {
         $response = $this->withHeaders([
@@ -97,6 +153,39 @@ final class PasswordResetTest extends CIUnitTestCase
 
         $response->assertRedirect();
         $this->assertStringContainsString('/password/reset-requested', (string) $response->getRedirectUrl());
+
+        $confirmation = $this->get('/password/reset-requested');
+        $confirmation->assertOK();
+        $confirmation->assertSee(lang('Auth.checkYourEmail'));
+        $confirmation->assertSee(lang('Auth.passwordResetDetails'));
+        $confirmation->assertDontSee('tidak-terdaftar@example.test');
+    }
+
+    public function testDevelopmentResetLinkAppearsOnTheConfirmationPage(): void
+    {
+        $resetUrl = 'http://example.test/password/reset/development-token';
+        session()->setFlashdata('developmentResetUrl', $resetUrl);
+        $this->withSession($_SESSION);
+
+        $confirmation = $this->get('/password/reset-requested');
+        $confirmation->assertOK();
+        $confirmation->assertSee(lang('Auth.developmentResetDescription'));
+        $confirmation->assertSee(lang('Auth.developmentResetAction'));
+        $confirmation->assertSee($resetUrl);
+    }
+
+    public function testMagicLinkConfirmationUsesSignInInstructionsInsteadOfPasswordResetCopy(): void
+    {
+        $html = view('auth/forgot_password_sent', [
+            'confirmationType' => 'magic_link',
+        ]);
+
+        $this->assertStringContainsString(
+            lang('Auth.magicLinkDetails', [setting('Auth.magicLinkLifetime') / 60]),
+            $html,
+        );
+        $this->assertStringNotContainsString(lang('Auth.passwordResetDetails'), $html);
+        $this->assertStringContainsString(lang('Auth.magicLinkNextSteps')[0], $html);
     }
 
     public function testResetEmailUsesHtmlAndOmitsDebugViewMarkers(): void

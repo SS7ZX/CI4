@@ -18,6 +18,7 @@ document.addEventListener('alpine:init', () => {
         token: config.token,
         status: '',
         savedAt: '',
+        saveWarning: '',
         errors: {},
         photoMessage: '',
         selectedTheme: '',
@@ -40,6 +41,21 @@ document.addEventListener('alpine:init', () => {
         timer: null,
 
         init() {
+            window.addEventListener('cv:csrf-token-updated', (event) => {
+                if (typeof event.detail?.token === 'string') {
+                    this.token = event.detail.token;
+                }
+            });
+            this.$watch('previewZoom', (value) => {
+                const frame = this.$refs.previewFrame;
+                if (!frame || typeof frame.animate !== 'function') {
+                    return;
+                }
+                frame.animate(
+                    [{ transform: `scale(${value})` }],
+                    { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
+                );
+            });
             window.addEventListener('beforeunload', (event) => {
                 if (!this.dirty) return;
                 event.preventDefault();
@@ -62,6 +78,7 @@ document.addEventListener('alpine:init', () => {
             this.state.cv.paper_size ??= 'a4';
             this.state.cv.font_scale ??= 'medium';
             this.selectedTheme = this.state.cv.theme_key ?? '';
+            this.state.cv.link_color ??= 'blue';
             this.state.sections = this.state.sections.length
                 ? this.state.sections
                 : ['profile', 'summary', 'experience', 'education', 'skills', 'links', 'projects', 'certifications', 'organizations', 'awards', 'languages', 'custom_sections']
@@ -112,6 +129,7 @@ document.addEventListener('alpine:init', () => {
                     paper_size: this.state.cv.paper_size,
                     font_scale: this.state.cv.font_scale,
                     accent_color: this.state.cv.accent_color,
+                    ...(this.selectedTheme === 'ats-classic' ? { link_color: this.state.cv.link_color } : {}),
                 };
             }
 
@@ -137,9 +155,11 @@ document.addEventListener('alpine:init', () => {
             clearTimeout(this.timer);
             if (this.busy) return false;
             this.status = 'saving';
+            this.saveWarning = '';
             this.busy = true;
             this.errors = {};
             try {
+                let saveWarning = '';
                 do {
                     this.dirty = false;
                     const response = await fetch(this.saveUrl, {
@@ -160,14 +180,22 @@ document.addEventListener('alpine:init', () => {
                         this.status = 'error';
                         return false;
                     }
-                    if (!response.ok || result.status !== 'saved') {
+                    const savedWithScoringError = result.status === 'saved_with_scoring_error';
+                    saveWarning = savedWithScoringError
+                        ? (typeof result.message === 'string'
+                            ? result.message
+                            : this.messages.scoringSaveError)
+                        : '';
+                    if ((!response.ok && !savedWithScoringError)
+                        || (!savedWithScoringError && result.status !== 'saved')) {
                         this.dirty = true;
                         this.status = 'error';
                         return false;
                     }
                 } while (this.dirty);
 
-                this.status = 'saved';
+                this.saveWarning = saveWarning;
+                this.status = saveWarning ? 'saved-warning' : 'saved';
                 this.savedAt = new Intl.DateTimeFormat('id-ID', {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -198,6 +226,7 @@ document.addEventListener('alpine:init', () => {
             if (this.status === 'saved') {
                 return this.messages.savedAt.replace('{0}', this.savedAt);
             }
+            if (this.status === 'saved-warning') return this.saveWarning;
             if (this.status === 'error') return this.messages.saveError;
             return this.messages.reviewStatus;
         },

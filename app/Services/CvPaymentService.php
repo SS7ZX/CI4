@@ -103,11 +103,23 @@ final class CvPaymentService
         $database->transBegin();
 
         try {
-            $existing = $database->table('cv_download_payments')
-                ->where('user_id', $userId)
-                ->where('cv_id', $cvId)
-                ->get()
-                ->getRowArray();
+            if ($database->DBDriver === 'Postgre') {
+                $table = 'public.' . $database->protectIdentifiers(
+                    $database->prefixTable('cv_download_payments'),
+                    false,
+                    true,
+                );
+                $existing = $database->query(
+                    'SELECT * FROM ' . $table . ' WHERE user_id = ? AND cv_id = ? FOR UPDATE',
+                    [$userId, $cvId],
+                )->getRowArray();
+            } else {
+                $existing = $database->table('cv_download_payments')
+                    ->where('user_id', $userId)
+                    ->where('cv_id', $cvId)
+                    ->get()
+                    ->getRowArray();
+            }
 
             if (($existing['status'] ?? null) === 'approved') {
                 throw new PaymentException(lang('Payments.already_approved'));
@@ -232,25 +244,55 @@ final class CvPaymentService
             return false;
         }
 
-        $payment = $this->findForReviewWithCv($paymentId);
-        if (! is_array($payment) || ($payment['status'] ?? null) !== 'pending') {
-            return false;
+        $database = db_connect();
+        $database->transBegin();
+        try {
+            if ($database->DBDriver === 'Postgre') {
+                $paymentTable = 'public.' . $database->protectIdentifiers(
+                    $database->prefixTable('cv_download_payments'),
+                    false,
+                    true,
+                );
+                $payment = $database->query(
+                    'SELECT * FROM ' . $paymentTable . ' WHERE id = ? AND status = ? FOR UPDATE',
+                    [$paymentId, 'pending'],
+                )->getRowArray();
+            } else {
+                $payment = $database->table('cv_download_payments')
+                    ->where('id', $paymentId)
+                    ->where('status', 'pending')
+                    ->get()
+                    ->getRowArray();
+            }
+            if (! is_array($payment)) {
+                $database->transRollback();
+                return false;
+            }
+
+            $updated = $database->table('cv_download_payments')
+                ->where('id', $paymentId)
+                ->where('status', 'pending')
+                ->update([
+                    'status'      => $status,
+                    'reviewed_by' => $reviewerId,
+                    'review_note' => $note === '' ? null : $note,
+                    'reviewed_at' => date('Y-m-d H:i:s'),
+                    'updated_at'  => date('Y-m-d H:i:s'),
+                ]);
+            if (! $updated || $database->affectedRows() !== 1 || $database->transStatus() === false) {
+                $database->transRollback();
+                return false;
+            }
+            $database->transCommit();
+        } catch (Throwable $exception) {
+            $database->transRollback();
+            throw $exception;
         }
 
-        $database = db_connect();
-        $database->table('cv_download_payments')
-            ->where('id', $paymentId)
-            ->where('status', 'pending')
-            ->update([
-                'status'      => $status,
-                'reviewed_by' => $reviewerId,
-                'review_note' => $note === '' ? null : $note,
-                'reviewed_at' => date('Y-m-d H:i:s'),
-                'updated_at'  => date('Y-m-d H:i:s'),
-            ]);
-
-        if ($database->affectedRows() !== 1) {
-            return false;
+        $payment = $this->findForReviewWithCv($paymentId);
+        if (! is_array($payment)) {
+            log_message('warning', 'Pembayaran telah diperbarui tetapi data hasil peninjauan tidak dapat dibaca kembali.');
+            return true;
         }
 
         $payer = model(UserModel::class)->findById((int) $payment['user_id']);

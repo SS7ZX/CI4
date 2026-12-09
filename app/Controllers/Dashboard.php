@@ -316,6 +316,18 @@ final class Dashboard extends BaseController
                 );
         }
 
+        if (! $this->allowAiGeneration()) {
+            $error = lang('Dashboard.ai_rate_limited');
+
+            return $streaming
+                ? $this->sendAiStreamError($error)
+                : $this->aiConsentView(
+                    $identity + ['target_role' => $targetRole],
+                    $story,
+                    ['ai' => $error],
+                );
+        }
+
         if ($streaming) {
             return $this->streamAiDraft($aiService, $story, $targetRole);
         }
@@ -399,6 +411,16 @@ final class Dashboard extends BaseController
                 $instruction,
                 $additionalFacts,
                 ['ai' => lang('Dashboard.ai_review_redacted')],
+            );
+        }
+
+        if (! $this->allowAiGeneration()) {
+            return $this->aiReviewView(
+                $draft,
+                $sanitizedStory,
+                $instruction,
+                $additionalFacts,
+                ['ai' => lang('Dashboard.ai_rate_limited')],
             );
         }
 
@@ -557,7 +579,10 @@ final class Dashboard extends BaseController
             if ($exception->reason !== 'cancelled') {
                 $this->sendAiEvent('error', ['message' => $this->cvAiErrorMessage($exception)]);
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            log_message('error', 'Aliran SSE draf CV gagal: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
             $this->sendAiEvent('error', ['message' => lang('Dashboard.ai_error_service_error')]);
         }
 
@@ -691,6 +716,11 @@ final class Dashboard extends BaseController
         }
 
         return $user;
+    }
+
+    private function allowAiGeneration(): bool
+    {
+        return service('throttler')->check('cv-ai-generation-' . $this->currentUser()->id, 5, 60);
     }
 
     private function cvAiDraftService(): CvAiDraftService

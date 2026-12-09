@@ -149,7 +149,7 @@
         <section class="mt-6 rounded-md border border-line bg-paper p-5" aria-labelledby="job-results-heading">
             <h2 class="text-xl font-semibold" id="job-results-heading"><?= esc(lang('Jobs.results_title')) ?></h2>
             <p class="mt-2 text-sm text-muted"><?= esc(lang('Jobs.results_intro')) ?></p>
-            <a class="mt-4 inline-flex min-h-11 items-center rounded-md bg-accent-700 px-4 font-medium text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc($resultsUrl) ?>"><?= esc(lang('Jobs.browse_results')) ?></a>
+            <a class="atelier-secondary-action mt-4 inline-flex min-h-11 items-center rounded-md px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc($resultsUrl) ?>"><?= esc(lang('Jobs.browse_results')) ?></a>
         </section>
 
         <form class="mt-5" action="<?= esc(same_origin_url((string) $revokeUrl)) ?>" method="post" x-on:submit.prevent="window.confirm(<?= esc(json_encode(lang('Jobs.confirm_revoke'), JSON_THROW_ON_ERROR), 'attr') ?>) && $el.submit()">

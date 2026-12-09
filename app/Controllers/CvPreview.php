@@ -66,7 +66,7 @@ final class CvPreview extends BaseController
 
         return $this->response
             ->setHeader('Content-Type', 'text/html; charset=UTF-8')
-            ->setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
+            ->setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Cache-Control', 'private, no-store')
             ->setBody($this->renderer->renderHtml($user->id, $cvId, $themeKey));

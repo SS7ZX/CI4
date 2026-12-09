@@ -17,8 +17,10 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.9",
+        "friendsofphp/php-cs-fixer": "^3.95",
         "mikey179/vfsstream": "^1.6",
-        "phpunit/phpunit": "^10.5.16"
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -40,6 +42,12 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "@php -d extension=sqlite3 vendor/bin/phpunit --no-coverage",
+        "check": [
+            "@composer validate --no-check-publish",
+            "@composer audit --no-interaction",
+            "@test",
+            "@php spark routes"
+        ]
     }
 }

@@ -103,25 +103,11 @@
         allCountElements.forEach(completeCounter);
     }
 
-    function indexStaggerChildren(elements) {
-        for (const element of elements) {
-            if (!element.classList.contains('reveal-stagger')) {
-                continue;
-            }
-
-            [...(element.children || [])].forEach((child, index) => {
-                child.style?.setProperty('--i', String(index));
-            });
-        }
-    }
-
     function refresh(container = document) {
         const revealElements = collect(container, revealSelector);
         const countElements = collect(container, '[data-count-up]');
         revealElements.forEach((element) => allRevealElements.add(element));
         countElements.forEach((element) => allCountElements.add(element));
-        indexStaggerChildren(revealElements);
-
         if (
             !motionPreference
             || motionPreference.matches

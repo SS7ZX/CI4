@@ -71,9 +71,10 @@ class Security extends BaseConfig
      * CSRF Regenerate
      * --------------------------------------------------------------------------
      *
-     * Regenerate CSRF Token on every submission.
+     * Keep the token stable across submissions so concurrent tabs remain valid.
+     * Authentication lifecycle changes can still explicitly regenerate the token.
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

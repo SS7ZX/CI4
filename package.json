@@ -3,14 +3,20 @@
   "private": true,
   "scripts": {
     "build": "npm run build:css && npm run build:js",
-    "build:css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css && node scripts/copy-preview-motion.cjs",
-    "build:js": "node scripts/copy-alpine.cjs && node scripts/copy-builder.cjs && node scripts/copy-motion.cjs && node scripts/copy-foundation.cjs && node scripts/copy-cv-ai-stream.cjs && node scripts/copy-htmx.cjs",
+    "check": "npm run build && node --test tests/javascript/*.test.cjs",
+    "build:css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css && tailwindcss -i resources/css/cv-ats-classic.css -o public/assets/css/cv-ats-classic.css && node scripts/copy-preview-motion.cjs",
+    "build:js": "node scripts/copy-alpine.cjs && node scripts/copy-builder.cjs && node scripts/copy-motion.cjs && node scripts/copy-foundation.cjs && node scripts/copy-cv-ai-stream.cjs && node scripts/copy-htmx.cjs && node scripts/copy-pwa.cjs && node scripts/copy-cv-fonts.cjs && node scripts/copy-ui-fonts.cjs",
     "test:motion": "node --test tests/javascript/motion.test.cjs tests/javascript/motion-shell.test.cjs tests/javascript/motion-css.test.cjs tests/javascript/cv-ai-wizard.test.cjs tests/javascript/toast.test.cjs",
-    "test:foundation-css": "node --test tests/javascript/design-foundation-css.test.cjs",
-    "test:foundation": "node --test tests/javascript/design-foundation-css.test.cjs tests/javascript/foundation-interactions.test.cjs",
-    "watch:css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --watch"
+    "test:builder": "node --test tests/javascript/cv-builder.test.cjs",
+    "test:foundation-css": "node --test tests/javascript/design-foundation-css.test.cjs tests/javascript/cv-ats-classic-css.test.cjs",
+    "test:foundation": "node --test tests/javascript/design-foundation-css.test.cjs tests/javascript/cv-ats-classic-css.test.cjs tests/javascript/foundation-interactions.test.cjs tests/javascript/pwa.test.cjs",
+    "watch:css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --watch",
+    "watch:cv-ats-css": "tailwindcss -i resources/css/cv-ats-classic.css -o public/assets/css/cv-ats-classic.css --watch"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource/arimo": "5.3.1",
     "alpinejs": "^3.14.9",
     "htmx.org": "^2.0.11"
   },

@@ -76,9 +76,35 @@ final class DashboardAccessTest extends CIUnitTestCase
         ]);
 
         $response->assertRedirectTo('/dashboard');
+        $csrfResponseToken = $response->response()->getHeaderLine('X-CSRF-TOKEN');
+        $this->assertNotSame('', $csrfResponseToken);
+        $this->assertMatchesRegularExpression(
+            '/\A[0-9]+\z/',
+            $response->response()->getHeaderLine('X-CSRF-TOKEN-VERSION'),
+        );
+        $this->assertMatchesRegularExpression(
+            '/\A[0-9]+\z/',
+            $response->response()->getHeaderLine('X-CSRF-TOKEN-VERSION'),
+        );
         $this->withSession($_SESSION);
-        $this->get('/dashboard')->assertOK();
+        service('response')->removeHeader('Cache-Control');
+        $dashboard = $this->get('/dashboard');
+        $dashboard->assertOK();
+        preg_match('/<meta name="csrf-token" content="([^"]+)"/', $dashboard->getBody(), $matches);
+        $this->assertSame($csrfResponseToken, $matches[1] ?? null);
+        $this->assertStringContainsString('no-store', $dashboard->response()->getHeaderLine('Cache-Control'));
         auth()->logout();
+    }
+
+    public function testCsrfVersionTracksExplicitTokenRegeneration(): void
+    {
+        $token = csrf_hash();
+        $version = csrf_token_version();
+
+        \CodeIgniter\Config\Services::security()->generateHash();
+
+        $this->assertNotSame($token, csrf_hash());
+        $this->assertGreaterThan($version, csrf_token_version());
     }
 
     public function testRegistrationNormalizesEmailAndRejectsCaseInsensitiveDuplicate(): void
@@ -167,11 +193,30 @@ final class DashboardAccessTest extends CIUnitTestCase
         $response->assertDontSee('unknown@example.test');
     }
 
+    public function testCsrfTokenRemainsValidAcrossOrdinarySubmissions(): void
+    {
+        $csrfToken = $this->csrfTokenFrom('/login/magic-link');
+
+        foreach (range(1, 2) as $attempt) {
+            $response = $this->post('/login/magic-link', [
+                'csrf_test_name' => $csrfToken,
+                'email'          => 'unknown-' . $attempt . '@example.test',
+            ]);
+
+            $response->assertRedirect();
+            $this->assertSame(
+                $csrfToken,
+                $response->response()->getHeaderLine('X-CSRF-TOKEN'),
+            );
+        }
+    }
+
     public function testAuthenticatedUserCanChangePassword(): void
     {
         $userId = $this->createUser('change@example.test', 'changepassword');
         auth()->loginById($userId);
         $this->withSession($_SESSION);
+        $otherSession = $_SESSION;
         $csrfToken = $this->csrfTokenFrom('/dashboard/password');
 
         $response = $this->post('/dashboard/password', [
@@ -186,6 +231,10 @@ final class DashboardAccessTest extends CIUnitTestCase
             'LebihAman!456',
             model(UserModel::class)->findByCredentials(['email' => 'change@example.test'])->getPasswordHash(),
         ));
+
+        $this->withSession($otherSession);
+        \CodeIgniter\Config\Services::resetSingle('auth');
+        $this->get('/dashboard')->assertRedirectTo('/login');
     }
 
     public function testDashboardCanCreateDuplicateAndSoftDeleteCv(): void

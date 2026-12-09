@@ -644,6 +644,7 @@ final class CvBuilderService
         if (! $this->cvModel->update($cvId, [
             'theme_key' => $payload['theme_key'],
             'accent_color' => strtoupper($accentColor),
+            ...($payload['theme_key'] === 'ats-classic' ? ['paper_size' => 'a4'] : []),
         ])) {
             throw new DatabaseException('Tema CV tidak dapat disimpan.');
         }
@@ -676,6 +677,10 @@ final class CvBuilderService
             $errors['accent_color'] = lang('CvBuilder.invalid_accent_color');
         }
 
+        if ($cv?->theme_key === 'ats-classic' && ! in_array($payload['link_color'] ?? 'blue', ['blue', 'ink'], true)) {
+            $errors['link_color'] = lang('CvBuilder.invalid_link_color');
+        }
+
         return $errors;
     }
 
@@ -684,11 +689,25 @@ final class CvBuilderService
      */
     private function saveDocumentSettings(string $cvId, array $payload): void
     {
-        if (! $this->cvModel->update($cvId, [
-            'paper_size'   => $payload['paper_size'],
+        $cv = $this->findById($cvId);
+        $paperSize = $cv?->theme_key === 'ats-classic'
+            ? 'a4'
+            : $payload['paper_size'];
+        $settings = $cv?->settings ?? [];
+        if ($cv?->theme_key === 'ats-classic') {
+            $settings['ats_link_color'] = $payload['link_color'] ?? 'blue';
+        }
+
+        $data = [
+            'paper_size'   => $paperSize,
             'font_scale'   => $payload['font_scale'],
             'accent_color' => strtoupper($payload['accent_color']),
-        ])) {
+        ];
+        if ($cv?->theme_key === 'ats-classic') {
+            $data['settings'] = $settings;
+        }
+
+        if (! $this->cvModel->update($cvId, $data)) {
             throw new DatabaseException('Pengaturan dokumen CV tidak dapat disimpan.');
         }
     }

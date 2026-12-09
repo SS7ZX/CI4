@@ -5,7 +5,7 @@ Generated from the registered CodeIgniter route table and reviewed route/filter 
 ## Legend
 
 - **Global CSRF**: the global `csrf` before-filter is configured in `app/Config/Filters.php:79-83`. It applies to unsafe HTTP methods; GET routes are not treated as mutation endpoints.
-- **Session**: the dashboard route group at `app/Config/Routes.php:34` applies the Shield session filter.
+- **Session**: the dashboard route group at `app/Config/Routes.php:34` applies the Shield session filter and the application credential-version filter.
 - **AuthRates**: rate limiting is configured for matching login, registration, and password-reset URIs in `app/Config/Filters.php:111-115`.
 - **Throttle**: an explicit controller-level rate limit is noted in the ownership/scope column.
 - “None found” means no app-level limiter was identified for that route in this pass. It is an inventory result, not a confirmed vulnerability.
@@ -89,7 +89,8 @@ Generated from the registered CodeIgniter route table and reviewed route/filter 
 
 ## Route-level review notes
 
-- All dashboard routes are covered by the session filter in the route group.
+- All dashboard routes are covered by the Shield session and credential-version filters in the route group.
+- Password reset/change alters the stored password hash; a later dashboard request rejects sessions carrying a fingerprint for the previous hash. Remember-me tokens are purged after password reset. Existing pre-deployment sessions without a fingerprint will need to sign in again.
 - Global CSRF is configured; POST and DELETE routes are marked accordingly. This matrix does not prove browser-level token rotation or multi-tab behavior.
 - Admin payment routes call an admin guard before performing the corresponding action.
 - Owner-scoped CV operations use the current user ID and owner-scoped service loads according to the reviewed handler/service paths.

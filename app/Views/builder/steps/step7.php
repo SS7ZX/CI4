@@ -24,7 +24,7 @@
         <div
             class="theme-card overflow-hidden rounded-md border border-line hover:bg-canvas focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-700"
             x-bind:class="selectedTheme === <?= esc(json_encode($theme['key'], JSON_THROW_ON_ERROR), 'attr') ?> ? 'border-accent-700 bg-accent-50' : ''"
-            x-show="(themeQuery === '' || <?= esc(json_encode(mb_strtolower(lang($theme['name_key']) . ' ' . lang($theme['description_key']))), 'attr') ?>.includes(themeQuery.toLowerCase())) && (atsFilter === 'all' || (atsFilter === 'ats' && <?= $theme['ats_friendly'] ? 'true' : 'false' ?>) || (atsFilter === 'visual' && <?= $theme['ats_friendly'] ? 'false' : 'true' ?>))"
+            x-bind:hidden="!((themeQuery === '' || <?= esc(json_encode(mb_strtolower(lang($theme['name_key']) . ' ' . lang($theme['description_key']))), 'attr') ?>.includes(themeQuery.toLowerCase())) && (atsFilter === 'all' || (atsFilter === 'ats' && <?= $theme['ats_friendly'] ? 'true' : 'false' ?>) || (atsFilter === 'visual' && <?= $theme['ats_friendly'] ? 'false' : 'true' ?>)))"
         >
             <?= view('themes/thumbnail', ['theme' => $theme, 'featured' => false, 'compact' => false]) ?>
             <div class="p-4">
@@ -41,7 +41,7 @@
                             <span class="mt-2 block text-xs text-amber-900"><?= esc(lang('Themes.ats_visual_warning')) ?></span>
                         <?php endif; ?>
                     </label>
-                    <span class="mt-3 block text-sm font-medium text-accent-700" x-show="selectedTheme === <?= esc(json_encode($theme['key'], JSON_THROW_ON_ERROR), 'attr') ?>"><?= esc(lang('Themes.selected')) ?></span>
+                    <span class="mt-3 block text-sm font-medium text-accent-700" x-bind:hidden="!(selectedTheme === <?= esc(json_encode($theme['key'], JSON_THROW_ON_ERROR), 'attr') ?>)"><?= esc(lang('Themes.selected')) ?></span>
                     <button class="mt-3 min-h-10 rounded-md border border-line px-3 text-sm font-medium hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="button" x-on:click.stop="previewTheme(<?= esc(json_encode($theme['key'], JSON_THROW_ON_ERROR), 'attr') ?>)"><?= esc(lang('Themes.preview')) ?></button>
                 </span>
             </span>
@@ -51,18 +51,13 @@
 </fieldset>
 </div>
 <p class="mt-4 text-sm leading-6 text-muted"><?= esc(lang('Themes.ats_scope_note')) ?></p>
-<p class="mt-3 text-sm text-red-800" x-show="errors.theme_key" x-text="errors.theme_key" role="alert"></p>
+<p class="mt-3 text-sm text-red-800" x-bind:hidden="!(errors.theme_key)" x-text="errors.theme_key" role="alert"></p>
 
 <div
     class="theme-drawer-backdrop fixed inset-0 z-50"
     x-cloak
-    x-show="previewOpen"
-    x-transition:enter="motion-drawer-enter-active"
-    x-transition:enter-start="motion-drawer-enter-start"
-    x-transition:enter-end="motion-drawer-enter-end"
-    x-transition:leave="motion-drawer-leave-active"
-    x-transition:leave-start="motion-drawer-leave-start"
-    x-transition:leave-end="motion-drawer-leave-end"
+    x-bind:hidden="!(previewOpen)"
+    x-bind:class="previewOpen ? 'is-open' : ''"
     x-on:keydown.escape.window="closePreview()"
     x-on:keydown.tab="trapPreviewFocus($event)"
     role="dialog"
@@ -75,8 +70,8 @@
             <div>
                 <h3 class="text-lg font-semibold"><?= esc(lang('Themes.preview_title')) ?></h3>
                 <p class="mt-1 text-sm font-medium text-ink" x-text="previewThemeName()"></p>
-                <p class="mt-1 text-xs text-muted" x-cloak x-show="previewThemeIsAtsFriendly()"><?= esc(lang('Themes.ats_badge')) ?></p>
-                <p class="mt-1 text-xs text-muted" x-cloak x-show="!previewThemeIsAtsFriendly()"><?= esc(lang('Themes.non_ats_badge')) ?></p>
+                <p class="mt-1 text-xs text-muted" x-cloak x-bind:hidden="!(previewThemeIsAtsFriendly())"><?= esc(lang('Themes.ats_badge')) ?></p>
+                <p class="mt-1 text-xs text-muted" x-cloak x-bind:hidden="!(!previewThemeIsAtsFriendly())"><?= esc(lang('Themes.non_ats_badge')) ?></p>
             </div>
             <button class="min-h-10 rounded-md border border-line px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="button" x-on:click="closePreview()" x-ref="previewClose"><?= esc(lang('Themes.close_preview')) ?></button>
         </div>
@@ -86,8 +81,8 @@
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-2xl text-xs leading-5 text-muted"><?= esc(lang('Themes.ats_scope_note')) ?></p>
             <button class="inline-flex min-h-11 items-center justify-center rounded-md bg-accent-700 px-4 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900 disabled:cursor-not-allowed disabled:opacity-60" type="button" x-on:click="applyPreviewTheme()" x-bind:disabled="selectedTheme === previewThemeKey">
-                <span x-cloak x-show="selectedTheme !== previewThemeKey"><?= esc(lang('Themes.apply_preview')) ?></span>
-                <span x-cloak x-show="selectedTheme === previewThemeKey"><?= esc(lang('Themes.selected')) ?></span>
+                <span x-cloak x-bind:hidden="!(selectedTheme !== previewThemeKey)"><?= esc(lang('Themes.apply_preview')) ?></span>
+                <span x-cloak x-bind:hidden="!(selectedTheme === previewThemeKey)"><?= esc(lang('Themes.selected')) ?></span>
             </button>
         </div>
     </div>

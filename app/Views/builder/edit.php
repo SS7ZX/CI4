@@ -37,7 +37,7 @@
             </div>
             <div class="flex items-center gap-3">
                 <span class="autosave-status inline-flex min-h-9 items-center rounded-md border border-line bg-paper px-3 text-xs font-semibold text-ink" aria-live="polite" aria-atomic="true" role="status"
-                    x-bind:class="status === 'error' ? 'border-red-700 text-red-800' : (status === 'saved' ? 'border-green-700 text-green-900' : '')">
+                    x-bind:class="status === 'error' ? 'border-red-700 text-red-800' : (status === 'saved-warning' ? 'border-amber-700 text-amber-900' : (status === 'saved' ? 'border-green-700 text-green-900' : ''))">
                     <span class="autosave-status-dot" aria-hidden="true"></span>
                     <span class="autosave-status-label" x-text="statusLabel()"></span>
                 </span>
@@ -58,7 +58,7 @@
                 <div class="mb-3 px-2">
                     <span class="sr-only"><?= esc(lang('CvBuilder.progress_label')) ?></span>
                     <div class="h-1.5 overflow-hidden rounded-sm bg-canvas" role="progressbar" aria-label="<?= esc(lang('CvBuilder.progress_label')) ?>" aria-valuemin="1" aria-valuemax="8" aria-valuenow="<?= (int) $step ?>">
-                        <div class="motion-progress-fill h-full bg-accent-700" style="--progress-value: <?= esc((string) ($step / 8)) ?>"></div>
+                        <progress class="motion-progress-native block h-1.5 w-full overflow-hidden rounded-sm" max="8" value="<?= (int) $step ?>"></progress>
                     </div>
                 </div>
                 <nav aria-label="<?= esc(lang('CvBuilder.title')) ?>">
@@ -81,9 +81,9 @@
                     </ol>
                 </nav>
                 <p class="mt-3 min-h-12 border-t border-line px-2 pt-3 text-xs leading-5 text-muted" aria-live="polite" role="status"
-                    x-bind:class="status === 'error' ? 'text-red-800' : (status === 'saved' ? 'text-accent-900' : '')">
+                    x-bind:class="status === 'error' ? 'text-red-800' : (status === 'saved-warning' ? 'text-amber-900' : (status === 'saved' ? 'text-accent-900' : ''))">
                     <span><?= esc(lang('CvBuilder.save_status')) ?>:</span>
-                    <span x-text="status === 'saving' ? '<?= esc(lang('CvBuilder.saving'), 'js') ?>' : (status === 'saved' ? '<?= esc(lang('CvBuilder.saved'), 'js') ?>' : (status === 'error' ? '<?= esc(lang('CvBuilder.save_error'), 'js') ?>' : ''))"></span>
+                    <span x-text="status === 'saving' ? '<?= esc(lang('CvBuilder.saving'), 'js') ?>' : (status === 'saved' ? '<?= esc(lang('CvBuilder.saved'), 'js') ?>' : (status === 'saved-warning' ? saveWarning : (status === 'error' ? '<?= esc(lang('CvBuilder.save_error'), 'js') ?>' : '')))"></span>
                 </p>
             </aside>
 
@@ -92,14 +92,9 @@
                     <section
                         id="builder-step-<?= $stepNumber ?>"
                         <?= $stepNumber === $step ? '' : 'x-cloak' ?>
-                        x-show="step === <?= $stepNumber ?>"
-                        x-transition:enter="motion-step-enter-active"
-                        x-transition:enter-start="motion-step-enter-start"
-                        x-transition:enter-end="motion-step-enter-end"
-                        x-transition:leave="motion-step-leave-active"
-                        x-transition:leave-start="motion-step-leave-start"
-                        x-transition:leave-end="motion-step-leave-end"
-                        class="min-w-0 rounded-md border border-line bg-paper p-5 sm:p-7"
+                        x-bind:hidden="!(step === <?= $stepNumber ?>)"
+                        x-bind:class="step === <?= $stepNumber ?> ? 'is-active' : ''"
+                        class="motion-builder-step min-w-0 rounded-md border border-line bg-paper p-5 sm:p-7"
                     >
                         <?= $this->include('builder/steps/step' . $stepNumber) ?>
                     </section>

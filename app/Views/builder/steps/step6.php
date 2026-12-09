@@ -76,7 +76,7 @@ $additionalCollections = [
                 <?php foreach ($definition['fields'] as $field => $fieldDefinition): ?>
                     <?php $isLines = $fieldDefinition['type'] === 'lines'; ?>
                     <div class="<?= $isLines || $fieldDefinition['type'] === 'textarea' ? 'sm:col-span-2' : '' ?>">
-                        <label class="mb-1 block text-sm font-medium" x-bind:for="'<?= esc($collection) ?>-' + index + '-<?= esc($field) ?>"><?= esc(lang('CvBuilder.' . $fieldDefinition['label'])) ?></label>
+                        <label class="mb-1 block text-sm font-medium" x-bind:for="'<?= esc($collection) ?>-' + index + '-<?= esc($field) ?>'"><?= esc(lang('CvBuilder.' . $fieldDefinition['label'])) ?></label>
                         <?php if ($fieldDefinition['type'] === 'level'): ?>
                             <select class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'<?= esc($collection) ?>-' + index + '-<?= esc($field) ?>'" x-model="row.level">
                                 <?php foreach (['basic', 'conversational', 'professional', 'native'] as $level): ?>
@@ -89,7 +89,7 @@ $additionalCollections = [
                         <?php else: ?>
                             <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'<?= esc($collection) ?>-' + index + '-<?= esc($field) ?>'" x-model="row.<?= esc($field) ?>" type="<?= esc($fieldDefinition['type']) ?>" <?= isset($fieldDefinition['max']) ? 'maxlength="' . (int) $fieldDefinition['max'] . '"' : '' ?>>
                         <?php endif; ?>
-                        <p class="mt-1 text-sm text-red-800" x-show="errors['<?= esc($collection) ?>.' + index + '.<?= esc($field) ?>']" x-text="errors['<?= esc($collection) ?>.' + index + '.<?= esc($field) ?>']" role="alert"></p>
+                        <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['<?= esc($collection) ?>.' + index + '.<?= esc($field) ?>'])" x-text="errors['<?= esc($collection) ?>.' + index + '.<?= esc($field) ?>']" role="alert"></p>
                     </div>
                 <?php endforeach; ?>
                 <div class="flex gap-2 sm:col-span-2">
@@ -99,7 +99,7 @@ $additionalCollections = [
                 </div>
             </fieldset>
         </template>
-        <p class="mb-2 text-sm text-red-800" x-show="errors.<?= esc($collection) ?>" x-text="errors.<?= esc($collection) ?>" role="alert"></p>
+        <p class="mb-2 text-sm text-red-800" x-bind:hidden="!(errors.<?= esc($collection) ?>)" x-text="errors.<?= esc($collection) ?>" role="alert"></p>
         <button class="min-h-10 rounded-md border border-line px-3 text-sm font-medium" type="button" x-on:click="add(state.<?= esc($collection) ?>, <?= esc(json_encode($definition['empty'], JSON_THROW_ON_ERROR), 'attr') ?>)"><?= esc(lang('CvBuilder.add_item')) ?></button>
     </section>
 <?php endforeach; ?>

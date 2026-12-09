@@ -5,7 +5,76 @@
     let progressTimer = null;
     let restoreFocusAfterSwap = false;
     let transitionLockedUntil = 0;
+    let csrfTokenTrusted = false;
     let updateNavigation = () => {};
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfChannel = csrfMeta && typeof window.BroadcastChannel === 'function'
+        ? new window.BroadcastChannel('cv-maker-csrf-token')
+        : null;
+
+    const updateCsrfToken = (token, version, broadcast = true) => {
+        if (!csrfMeta || typeof token !== 'string' || token === '') {
+            return;
+        }
+        const nextVersion = Number(version);
+        const currentVersion = Number(csrfMeta.dataset.version) || 0;
+        if (!Number.isSafeInteger(nextVersion) || nextVersion < currentVersion) {
+            return;
+        }
+
+        csrfMeta.content = token;
+        csrfMeta.dataset.version = String(nextVersion);
+        csrfTokenTrusted = true;
+        const fieldName = csrfMeta.dataset.fieldName;
+        if (fieldName) {
+            for (const input of document.querySelectorAll('input[name]')) {
+                if (input.name === fieldName) {
+                    input.value = token;
+                }
+            }
+        }
+        document.dispatchEvent(new CustomEvent('cv:csrf-token-updated', {
+            detail: { token, version: nextVersion },
+            bubbles: true,
+        }));
+        if (broadcast) {
+            csrfChannel?.postMessage({ type: 'csrf-token', token, version: nextVersion });
+        }
+    };
+
+    const publishCsrfToken = () => {
+        if (csrfTokenTrusted && csrfMeta?.content) {
+            csrfChannel?.postMessage({
+                type: 'csrf-token',
+                token: csrfMeta.content,
+                version: Number(csrfMeta.dataset.version) || 0,
+            });
+        }
+    };
+
+    csrfChannel?.addEventListener('message', (event) => {
+        if (event.data?.type === 'csrf-token') {
+            const incomingVersion = Number(event.data.version);
+            const currentVersion = Number(csrfMeta?.dataset.version) || 0;
+            if (Number.isSafeInteger(incomingVersion) && incomingVersion < currentVersion) {
+                publishCsrfToken();
+                return;
+            }
+            updateCsrfToken(event.data.token, event.data.version, false);
+        } else if (event.data?.type === 'csrf-token-request') {
+            publishCsrfToken();
+        }
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            csrfTokenTrusted = false;
+            csrfChannel?.postMessage({ type: 'csrf-token-request' });
+            return;
+        }
+
+        csrfTokenTrusted = true;
+        publishCsrfToken();
+    });
 
     if (typeof document.startViewTransition !== 'function') {
         root.classList.add('motion-no-view-transition');
@@ -14,26 +83,6 @@
     const findIn = (container, selector) => (
         container.matches?.(selector) ? container : container.querySelector?.(selector)
     );
-
-    const assignViewNames = (container = document) => {
-        const topbar = findIn(container, '[data-view-topbar]');
-        const content = findIn(container, '[data-view-content]');
-        const title = content?.querySelector('h1');
-        const preview = container.querySelector?.('[data-view-cv-preview]');
-
-        if (topbar) {
-            topbar.style.viewTransitionName = 'top-bar';
-        }
-        if (content) {
-            content.style.viewTransitionName = 'page-content';
-        }
-        if (title) {
-            title.style.viewTransitionName = 'page-title';
-        }
-        if (preview) {
-            preview.style.viewTransitionName = 'cv-preview';
-        }
-    };
 
     const clearNavigationFlag = () => {
         try {
@@ -76,8 +125,6 @@
             progressLine.classList.remove('is-complete');
         }, 240);
     };
-
-    assignViewNames();
 
     try {
         if (window.sessionStorage.getItem('cv-motion-navigation-pending') === '1') {
@@ -177,15 +224,15 @@
         const meta = document.querySelector('meta[name="csrf-token"]');
         const headerName = meta?.dataset.headerName;
         const nextToken = headerName ? event.detail.xhr.getResponseHeader(headerName) : null;
-        if (meta && nextToken) {
-            meta.content = nextToken;
+        const nextVersion = event.detail.xhr.getResponseHeader('X-CSRF-TOKEN-VERSION');
+        if (nextToken && nextVersion) {
+            updateCsrfToken(nextToken, nextVersion);
         }
         if (event.detail.failed || event.detail.xhr.status >= 400) {
             completeProgress();
         }
     });
     document.addEventListener('htmx:afterSwap', (event) => {
-        assignViewNames(event.detail.target || document);
         updateNavigation();
         if (root.classList.contains('motion-no-view-transition')) {
             const content = event.detail.target?.matches?.('[data-view-content]')
@@ -206,7 +253,6 @@
         focusTarget.id = restoreFocusAfterSwap && active instanceof HTMLElement ? active.id : null;
     });
     document.addEventListener('htmx:afterSettle', (event) => {
-        assignViewNames(event.detail.target || document);
         if (restoreFocusAfterSwap) {
             const nextFocus = focusTarget.id ? document.getElementById(focusTarget.id) : null;
             (nextFocus || event.detail.target)?.focus?.({ preventScroll: true });
@@ -255,45 +301,7 @@
         }
         if (!seen) {
             root.classList.add('motion-first-navigation');
-            [...navigation.querySelectorAll('.nav-item')].forEach((item, index) => {
-                item.style.setProperty('--i', String(index));
-            });
             window.setTimeout(() => root.classList.remove('motion-first-navigation'), 600);
-        }
-    }
-
-    const parallax = document.querySelector('[data-auth-parallax]');
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (parallax && !reduceMotion?.matches) {
-        const maxOffset = 6;
-        const moveParallax = (event) => {
-            const bounds = parallax.getBoundingClientRect();
-            if (bounds.width === 0 || bounds.height === 0) {
-                return;
-            }
-            const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * maxOffset * 2;
-            const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * maxOffset * 2;
-            parallax.style.setProperty('--auth-shift-x', `${x.toFixed(2)}px`);
-            parallax.style.setProperty('--auth-shift-y', `${y.toFixed(2)}px`);
-        };
-        const resetParallax = () => {
-            parallax.style.setProperty('--auth-shift-x', '0px');
-            parallax.style.setProperty('--auth-shift-y', '0px');
-        };
-        parallax.addEventListener('pointermove', moveParallax);
-        parallax.addEventListener('pointerleave', resetParallax);
-        const disableParallax = (event) => {
-            if (!event.matches) {
-                return;
-            }
-            parallax.removeEventListener('pointermove', moveParallax);
-            parallax.removeEventListener('pointerleave', resetParallax);
-            resetParallax();
-        };
-        if (typeof reduceMotion?.addEventListener === 'function') {
-            reduceMotion.addEventListener('change', disableParallax);
-        } else {
-            reduceMotion?.addListener?.(disableParallax);
         }
     }
 
@@ -328,8 +336,6 @@
         const progressLine = progress?.querySelector('span');
         const stepCount = Number(progress?.dataset.stepCount);
         if (progressLine && previousStep > 0 && stepCount > 1 && previousStep !== currentStep) {
-            const progressFrom = Math.max(0, Math.min(1, (previousStep - 1) / (stepCount - 1)));
-            progressLine.style.setProperty('--progress-from', String(progressFrom));
             progress.classList.add('is-animating');
             progress.addEventListener('animationend', () => progress.classList.remove('is-animating'), { once: true });
         }

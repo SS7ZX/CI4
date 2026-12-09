@@ -16,6 +16,7 @@ use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
 use CodeIgniter\Shield\Filters\AuthRates;
 use App\Filters\AdditionalSecurityHeaders;
+use App\Filters\SessionCredentialVersion;
 
 class Filters extends BaseFilters
 {
@@ -40,6 +41,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'auth-rates'    => AuthRates::class,
         'securityheaders' => AdditionalSecurityHeaders::class,
+        'session-credential-version' => SessionCredentialVersion::class,
     ];
 
     /**

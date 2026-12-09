@@ -17,6 +17,7 @@ class FakeElement {
         this.classNames = new Set();
         this.classList = {
             add: (value) => this.classNames.add(value),
+            remove: (value) => this.classNames.delete(value),
             contains: (value) => this.classNames.has(value),
         };
         this.style = { setProperty() {}, animationPlayState: '' };
@@ -99,12 +100,12 @@ test('toast timers pause on hover, swipe dismisses, and the region stays bounded
     harness.setTime(300);
     toast.listeners.get('pointerenter')();
     assert.equal(harness.timers.has(hoverTimer), false);
-    assert.equal(countdown.style.animationPlayState, 'paused');
+    assert.equal(countdown.classList.contains('is-paused'), true);
 
     toast.listeners.get('pointerleave')();
     const resumedTimer = [...harness.timers.keys()][0];
     assert.equal(harness.timers.get(resumedTimer).delay, 700);
-    assert.equal(countdown.style.animationPlayState, 'running');
+    assert.equal(countdown.classList.contains('is-paused'), false);
 
     toast.listeners.get('pointerdown')({ pointerType: 'touch', clientX: 100 });
     toast.listeners.get('pointerup')({ clientX: 20 });

@@ -124,3 +124,27 @@ test('failed validation and network saves preserve dirty state', async () => {
     assert.equal(network.builder.dirty, true);
     assert.equal(network.builder.status, 'error');
 });
+
+test('a saved CV with a scoring warning is treated as saved, not retried as a failed write', async () => {
+    const { builder, setFetch } = createBuilder();
+    const warning = 'CV tersimpan, tetapi skor kecocokan belum diperbarui.';
+    let requests = 0;
+    setFetch(async () => ({
+        get status() { return 503; },
+        get ok() { return false; },
+        json: async () => {
+            requests += 1;
+            return {
+                status: 'saved_with_scoring_error',
+                message: warning,
+            };
+        },
+    }));
+    builder.dirty = true;
+
+    assert.equal(await builder.save(), true);
+    assert.equal(builder.dirty, false);
+    assert.equal(builder.status, 'saved-warning');
+    assert.equal(builder.statusLabel(), warning);
+    assert.equal(requests, 1);
+});

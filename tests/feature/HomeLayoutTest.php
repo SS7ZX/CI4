@@ -23,19 +23,39 @@ final class HomeLayoutTest extends CIUnitTestCase
 
         $result->assertOK();
         $this->assertStringContainsString('<html lang="id">', $result->getBody());
+        $this->assertStringContainsString('<meta name="robots" content="index,follow">', $result->getBody());
+        $this->assertStringContainsString(
+            'name="theme-color" content="#f4f0e8" data-light-color="#f4f0e8" data-dark-color="#0e0e10"',
+            $result->getBody(),
+        );
+        $this->assertStringContainsString('rel="canonical"', $result->getBody());
+        $this->assertStringContainsString('rel="manifest"', $result->getBody());
+        $this->assertStringContainsString('property="og:type" content="website"', $result->getBody());
+        $this->assertStringContainsString('application/ld+json', $result->getBody());
         $result->assertSee('assets/css/app.css');
         $result->assertSee('assets/js/motion.js');
         $result->assertSee('assets/js/theme.js');
         $result->assertSee('assets/js/foundation.js');
         $result->assertSee('assets/js/alpine.min.js');
+        $this->assertStringContainsString(
+            'name="htmx-config" content=\'{"includeIndicatorStyles":false}\'',
+            $result->getBody(),
+        );
         $result->assertSee('data-command-palette');
         $result->assertSee('data-theme-toggle');
+        $navigationPosition = strpos($result->getBody(), 'id="main-navigation"');
+        $themeTogglePosition = strpos($result->getBody(), 'data-theme-toggle');
+        $this->assertNotFalse($navigationPosition);
+        $this->assertNotFalse($themeTogglePosition);
+        $this->assertLessThan($themeTogglePosition, $navigationPosition);
         $this->assertStringContainsString('role="combobox"', $result->getBody());
         $this->assertStringContainsString('role="listbox"', $result->getBody());
         $this->assertStringContainsString('aria-live="polite"', $result->getBody());
         $result->assertSee('data-reveal');
         $result->assertSee('CV profesional, disusun dari pengalaman Anda.');
         $result->assertSee('Mulai buat CV');
+        $result->assertSee('Susun CV untuk manusia dan sistem pelacakan pelamar.');
+        $result->assertSee('Rapikan ringkasan dari pengalaman Anda.');
         $result->assertSee('Pilih format yang sesuai dengan posisi.');
         $result->assertSee('Struktur ramah ATS');
         preg_match_all('/class="theme-preview(?:\\s|")/', $result->getBody(), $matches);
@@ -44,6 +64,14 @@ final class HomeLayoutTest extends CIUnitTestCase
         preg_match_all('/class="theme-preview theme-preview--compact(?:\\s|")/', $result->getBody(), $compactPreviews);
         $this->assertCount(1, $featuredPreviews[0]);
         $this->assertCount(21, $compactPreviews[0]);
+        preg_match('/<div class="theme-preview[^"]*" data-theme-key="ats-classic"[^>]*>(.*?)<\\/div>\\s*<\\/div>\\s*<\\/div>/s', $result->getBody(), $atsPreview);
+        $this->assertNotEmpty($atsPreview, 'ATS Classic preview should have a dedicated document structure.');
+        foreach (['Ringkasan', 'Keahlian', 'Proyek', 'Pengalaman', 'Pendidikan', 'Bahasa'] as $section) {
+            $this->assertStringContainsString($section, $atsPreview[1]);
+        }
+        $this->assertStringContainsString('Dian Puspita', $atsPreview[1]);
+        $this->assertStringContainsString('<ul>', $atsPreview[1]);
+        $this->assertStringNotContainsString('style=', strtolower($atsPreview[1]));
         $result->assertSee('Lewati ke konten utama');
         $response = $result->response();
         $response->getCSP()->finalize($response);

@@ -72,7 +72,10 @@ final class CvThemeTest extends CIUnitTestCase
         $html = $preview->getBody();
         $this->assertMatchesRegularExpression('/<style(?: nonce="[^"]+")?>/', $html);
         $this->assertStringNotContainsString('{csp-style-nonce}', $html);
-        $this->assertStringContainsString('font-family: "CVMaker Sans", "DejaVu Sans", Arial, sans-serif;', $html);
+        $this->assertStringContainsString('font-family: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;', $html);
+        $this->assertStringContainsString('--cv-font: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;', $html);
+        $this->assertStringContainsString('text-transform: uppercase;', $html);
+        $this->assertStringContainsString('size: A4;', $html);
         $this->assertDoesNotMatchRegularExpression('/<(?:table|img|svg)\b/i', $html);
         $this->assertStringContainsString('Menyusun laporan', $html);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
@@ -156,6 +159,98 @@ final class CvThemeTest extends CIUnitTestCase
         $currentPreview->assertOK();
         $this->assertStringContainsString('cv-document--sidebar', $currentPreview->getBody());
         auth()->logout();
+    }
+
+    public function testAtsClassicRendersReferenceSectionsEscapesTextAndRejectsUnsafeLinks(): void
+    {
+        $document = [
+            'cv' => ['theme_key' => 'ats-classic', 'locale' => 'en', 'paper_size' => 'a4', 'font_scale' => 'medium'],
+            'profile' => [
+                'full_name' => 'Adnan <script>alert(1)</script>',
+                'headline' => 'Full-Stack Developer | Security-Minded Engineer',
+                'email' => 'adnan@example.test',
+                'phone' => '+62 896-0112-1014',
+                'city' => 'Jakarta Selatan',
+                'country' => 'Indonesia',
+                'summary' => '',
+            ],
+            'section_order_customized' => false,
+            'sections' => [
+                ['key' => 'profile', 'label' => 'Profile', 'visible' => true, 'content' => [], 'items' => []],
+                ['key' => 'summary', 'label' => 'Ringkasan', 'visible' => true, 'content' => 'Built <b>secure</b> services.', 'items' => []],
+                ['key' => 'skills', 'label' => 'Keahlian', 'visible' => true, 'content' => [], 'items' => [['name' => 'Backend', 'items' => ['PHP', 'PostgreSQL']]]],
+                ['key' => 'projects', 'label' => 'Proyek', 'visible' => true, 'content' => [], 'items' => [['name' => 'C-Pay', 'role' => 'Solo Developer', 'tech_stack' => ['React', 'Node.js'], 'bullets' => ['Designed an audited wallet']]]],
+                ['key' => 'experience', 'label' => 'Pengalaman', 'visible' => true, 'content' => [], 'items' => [['position' => 'Network Engineer Intern', 'company' => 'Cyber Sinergi', 'start_date' => '2025-01-01', 'end_date' => '2025-04-01', 'is_current' => true, 'bullets' => ['Designed a four-building network']]]],
+                ['key' => 'education', 'label' => 'Pendidikan', 'visible' => true, 'content' => [], 'items' => [['institution' => 'Universitas Siber Indonesia', 'degree' => 'B.Sc.', 'field_of_study' => 'Information Systems', 'start_date' => '2024-01-01', 'end_date' => '2028-01-01']]],
+                ['key' => 'certifications', 'label' => 'Sertifikasi', 'visible' => true, 'content' => [], 'items' => [['name' => 'BNSP Certified Network Engineer', 'issuer' => 'BNSP']]],
+                ['key' => 'languages', 'label' => 'Bahasa', 'visible' => true, 'content' => [], 'items' => [['name' => 'Indonesian', 'level' => 'native'], ['name' => 'English', 'level' => 'professional']]],
+                ['key' => 'links', 'label' => 'Tautan', 'visible' => true, 'content' => [], 'items' => [
+                    ['label' => 'GitHub', 'url' => 'https://github.com/SS7ZX'],
+                    ['label' => 'Unsafe', 'url' => 'javascript:alert(1)'],
+                ]],
+                ['key' => 'organizations', 'label' => 'Organisasi', 'visible' => true, 'content' => [], 'items' => []],
+                ['key' => 'awards', 'label' => 'Penghargaan', 'visible' => true, 'content' => [], 'items' => []],
+                ['key' => 'custom_sections', 'label' => 'Tambahan', 'visible' => true, 'content' => [], 'items' => []],
+            ],
+        ];
+
+        $html = (new CvRenderService())->renderDocumentHtml($document);
+
+        $this->assertStringContainsString('<h1 class="cv-ats__name">Adnan &lt;script&gt;alert(1)&lt;/script&gt;</h1>', $html);
+        $this->assertStringContainsString('<h2 class="cv-ats__section-title">Professional Summary</h2>', $html);
+        $this->assertStringContainsString('<h2 class="cv-ats__section-title">Education and Certifications</h2>', $html);
+        $this->assertStringContainsString('January 2025 - Present', $html);
+        $this->assertStringContainsString('January 2024 - January 2028', $html);
+        $this->assertStringContainsString('<strong>B.Sc. Information Systems</strong>', $html);
+        $this->assertStringContainsString('Universitas Siber Indonesia', $html);
+        $this->assertStringContainsString('<li>BNSP Certified Network Engineer | BNSP</li>', $html);
+        preg_match_all('/href="([^"]+)"/', $html, $hrefMatches);
+        $hrefs = array_map(
+            static fn (string $href): string => html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            $hrefMatches[1],
+        );
+        $this->assertContains('mailto:adnan@example.test', $hrefs);
+        $this->assertContains('https://github.com/SS7ZX', $hrefs);
+        $this->assertStringContainsString('github.com/SS7ZX', $html);
+        $this->assertStringNotContainsString('>GitHub</a>', $html);
+        $this->assertStringNotContainsString('javascript:alert(1)', $html);
+        $this->assertStringNotContainsString('<b>secure</b>', $html);
+        $this->assertStringContainsString('Built &lt;b&gt;secure&lt;/b&gt; services.', $html);
+        preg_match_all('/<h2\b[^>]*>(.*?)<\/h2>/s', $html, $headingMatches);
+        $headings = array_map(
+            static fn (string $heading): string => trim(html_entity_decode(strip_tags($heading), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+            $headingMatches[1],
+        );
+        $this->assertSame([
+            'Professional Summary',
+            'Technical Skills',
+            'Projects',
+            'Experience',
+            'Education and Certifications',
+            'Languages',
+        ], $headings);
+        $this->assertDoesNotMatchRegularExpression('/<(?:table|script)\b/i', $html);
+        $this->assertDoesNotMatchRegularExpression('/\sstyle\s*=/i', $html);
+        $this->assertStringContainsString('page-break-inside: avoid;', $html);
+        $this->assertStringContainsString('orphans: 2;', $html);
+
+        $compactDocument = $document;
+        $compactDocument['cv']['font_scale'] = 'small';
+        $compactHtml = (new CvRenderService())->renderDocumentHtml($compactDocument);
+        $this->assertStringContainsString('cv-ats--compact', $compactHtml);
+
+        $indonesianDocument = $document;
+        $indonesianDocument['cv']['locale'] = 'id';
+        $indonesianHtml = (new CvRenderService())->renderDocumentHtml($indonesianDocument);
+        $this->assertStringContainsString('Januari 2024 - Januari 2028', $indonesianHtml);
+
+        $emptyDocument = $document;
+        $emptyDocument['sections'] = array_map(
+            static fn (array $section): array => [...$section, 'content' => '', 'items' => []],
+            $document['sections'],
+        );
+        $emptyHtml = (new CvRenderService())->renderDocumentHtml($emptyDocument);
+        $this->assertDoesNotMatchRegularExpression('/<h2\b/', $emptyHtml);
     }
 
     public function testUnknownThemeIsRejectedBySaveAndPreview(): void

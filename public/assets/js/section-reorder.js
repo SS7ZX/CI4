@@ -11,7 +11,7 @@ export function initializeSectionReorder(list) {
     }
 
     const items = () => [...list.querySelectorAll(':scope > [data-sort-item]')];
-    const setIndexes = () => items().forEach((item, index) => item.style.setProperty('--i', String(index)));
+    const setIndexes = () => items();
     setIndexes();
 
     let active = null;
@@ -25,16 +25,20 @@ export function initializeSectionReorder(list) {
         })).filter(({ delta }) => Number.isFinite(delta) && delta !== 0);
 
         for (const { item, delta } of changes) {
-            item.style.transition = 'none';
-            item.style.transform = `translateY(${delta}px)${item === active?.item ? ' scale(1.015)' : ''}`;
+            item.animate(
+                [{
+                    transform: `translateY(${delta}px)${item === active?.item ? ' scale(1.015)' : ''}`,
+                }, {
+                    transform: 'translateY(0)',
+                }],
+                {
+                    duration: 320,
+                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                },
+            );
         }
         window.cancelAnimationFrame(frame);
-        frame = window.requestAnimationFrame(() => {
-            for (const { item } of changes) {
-                item.style.removeProperty('transition');
-                item.style.removeProperty('transform');
-            }
-        });
+        frame = window.requestAnimationFrame(() => {});
     };
 
     const placeItem = (pointerY) => {

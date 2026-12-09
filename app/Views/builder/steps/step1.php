@@ -21,7 +21,7 @@
                 <?= $item['required'] ? 'required' : '' ?>
                 x-bind:aria-invalid="<?= $field === 'title' ? "errors['title']" : "errors['profile." . esc($field) . "']" ?> ? 'true' : 'false'"
             >
-            <p class="mt-1 text-sm text-red-800" x-show="<?= $field === 'title' ? "errors['title']" : "errors['profile." . esc($field) . "']" ?>" x-text="<?= $field === 'title' ? "errors['title']" : "errors['profile." . esc($field) . "']" ?>" role="alert"></p>
+            <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(<?= $field === 'title' ? "errors['title']" : "errors['profile." . esc($field) . "']" ?>)" x-text="<?= $field === 'title' ? "errors['title']" : "errors['profile." . esc($field) . "']" ?>" role="alert"></p>
         </div>
     <?php endforeach; ?>
 </div>
@@ -41,7 +41,7 @@
     </form>
     <p class="mt-2 text-sm text-muted"><?= esc(lang('CvBuilder.photo_help')) ?></p>
     <p class="mt-1 text-sm text-green-800" aria-live="polite" x-text="photoMessage"></p>
-    <p class="mt-1 text-sm text-red-800" x-show="errors.photo" x-text="errors.photo" role="alert"></p>
+    <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors.photo)" x-text="errors.photo" role="alert"></p>
 </div>
 
 <div class="mt-6 border-t border-line pt-5">
@@ -52,12 +52,12 @@
             <div>
                 <label class="mb-1 block text-sm font-medium" x-bind:for="'link-label-' + index"><?= esc(lang('CvBuilder.label')) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'link-label-' + index" x-model="row.label" maxlength="80">
-                <p class="mt-1 text-sm text-red-800" x-show="errors['links.' + index + '.label']" x-text="errors['links.' + index + '.label']" role="alert"></p>
+                <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['links.' + index + '.label'])" x-text="errors['links.' + index + '.label']" role="alert"></p>
             </div>
             <div>
                 <label class="mb-1 block text-sm font-medium" x-bind:for="'link-url-' + index"><?= esc(lang('CvBuilder.url')) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'link-url-' + index" x-model="row.url" type="url" maxlength="2048">
-                <p class="mt-1 text-sm text-red-800" x-show="errors['links.' + index + '.url']" x-text="errors['links.' + index + '.url']" role="alert"></p>
+                <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['links.' + index + '.url'])" x-text="errors['links.' + index + '.url']" role="alert"></p>
             </div>
             <div class="flex gap-2 sm:col-span-2">
                 <button class="min-h-9 rounded-md border border-line px-3 text-sm" type="button" x-on:click="move(state.links, index, -1)" x-bind:disabled="index === 0"><?= esc(lang('CvBuilder.move_up')) ?></button>
@@ -66,6 +66,6 @@
             </div>
         </fieldset>
     </template>
-    <p class="mb-2 text-sm text-red-800" x-show="errors.links" x-text="errors.links" role="alert"></p>
+    <p class="mb-2 text-sm text-red-800" x-bind:hidden="!(errors.links)" x-text="errors.links" role="alert"></p>
     <button class="min-h-10 rounded-md border border-line px-3 text-sm font-medium" type="button" x-on:click="add(state.links, { label: '', url: '' })"><?= esc(lang('CvBuilder.add_item')) ?></button>
 </div>

@@ -8,7 +8,7 @@
                 <h2 class="mt-5 max-w-sm text-3xl font-semibold leading-tight tracking-tight text-ink"><?= esc(lang('Auth.workspace_title')) ?></h2>
                 <p class="mt-4 max-w-sm text-sm leading-6 text-muted"><?= esc(lang('Auth.workspace_description')) ?></p>
             </div>
-            <div class="auth-paper-stage" data-auth-parallax aria-hidden="true">
+            <div class="auth-paper-stage" aria-hidden="true">
                 <div class="auth-paper">
                     <span class="auth-paper-rule auth-paper-rule--title"></span>
                     <span class="auth-paper-rule auth-paper-rule--wide"></span>

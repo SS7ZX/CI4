@@ -31,7 +31,7 @@
                 <p class="mt-3 max-w-2xl text-sm leading-6 text-muted"><?= esc(lang('Dashboard.description')) ?></p>
             </div>
             <div class="flex flex-col gap-2">
-                <a class="motion-action group inline-flex min-h-12 items-center justify-between gap-4 rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900" href="#quick-cv" x-on:click="$refs.quickCv.open = true">
+                <a class="atelier-secondary-action motion-action group inline-flex min-h-12 items-center justify-between gap-4 rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="#quick-cv" x-on:click="$refs.quickCv.open = true">
                     <span><?= esc(lang('Dashboard.quick_title')) ?></span>
                     <svg class="motion-action-icon size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6"></path>
@@ -71,7 +71,7 @@
         </ul>
     <?php endif; ?>
 
-    <section class="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="<?= esc(lang('Dashboard.workspace_summary')) ?>" data-reveal>
+    <section class="dashboard-summary mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="<?= esc(lang('Dashboard.workspace_summary')) ?>" data-reveal>
         <article class="motion-card rounded-md border border-line border-t border-t-accent-700 bg-paper p-5">
             <div class="flex items-start justify-between gap-4">
                 <span class="text-xs font-semibold uppercase tracking-[0.12em] text-muted"><?= esc(lang('Dashboard.stat_documents')) ?></span>
@@ -162,7 +162,7 @@
                                 <span class="text-xs font-semibold tabular-nums text-ink"><?= esc(lang('Dashboard.last_step', [$featuredStep, 8])) ?></span>
                             </div>
                             <div class="h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-label="<?= esc(lang('Dashboard.latest_progress')) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= esc((string) $featuredProgress) ?>">
-                                <span class="motion-progress-fill block h-full rounded-full bg-accent-700" style="--progress-value: <?= esc((string) ($featuredProgress / 100)) ?>"></span>
+                                <progress class="motion-progress-native block h-full w-full overflow-hidden rounded-full" max="100" value="<?= (int) $featuredProgress ?>"></progress>
                             </div>
                         </div>
                     </div>
@@ -210,7 +210,7 @@
             <?php endif; ?>
         </div>
         <?php if ($aiReady): ?>
-            <a class="motion-action group inline-flex min-h-11 items-center justify-between gap-3 rounded-md border border-accent-700 bg-paper px-5 text-sm font-semibold text-accent-900 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('cv-ai-start')) ?>">
+            <a class="atelier-secondary-action motion-action group inline-flex min-h-11 items-center justify-between gap-3 rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('cv-ai-start')) ?>">
                 <span><?= esc(lang('Dashboard.ai_start_action')) ?></span>
                 <svg class="motion-action-icon size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6"></path>
@@ -304,8 +304,8 @@
                 </fieldset>
                 <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                     <button class="motion-button motion-action group inline-flex min-h-11 items-center justify-between gap-3 rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900 disabled:cursor-wait disabled:opacity-60" type="submit" x-bind:disabled="pending" x-bind:aria-busy="pending.toString()">
-                        <span class="motion-button-label" x-show="!pending"><?= esc(lang('Dashboard.quick_submit')) ?></span>
-                        <span class="sr-only" x-cloak x-show="pending"><?= esc(lang('Dashboard.quick_submitting')) ?></span>
+                        <span class="motion-button-label" x-bind:hidden="!(!pending)"><?= esc(lang('Dashboard.quick_submit')) ?></span>
+                        <span class="sr-only" x-cloak x-bind:hidden="!(pending)"><?= esc(lang('Dashboard.quick_submitting')) ?></span>
                         <svg class="motion-action-icon size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M5 12h14M13 6l6 6-6 6"></path>
                         </svg>
@@ -322,7 +322,7 @@
                 <h2 class="mt-2 text-2xl font-semibold tracking-tight text-ink"><?= esc(lang('Dashboard.empty_title')) ?></h2>
                 <p class="mt-3 text-sm leading-6 text-muted"><?= esc(lang('Dashboard.empty_description')) ?></p>
                 <p class="mt-3 text-sm leading-6 text-muted"><?= esc(lang('Dashboard.empty_theme_description')) ?></p>
-                <a class="motion-action group mt-5 inline-flex min-h-11 items-center gap-3 rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900" href="#quick-cv" x-on:click="$refs.quickCv.open = true">
+                <a class="atelier-secondary-action motion-action group mt-5 inline-flex min-h-11 items-center gap-3 rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="#quick-cv" x-on:click="$refs.quickCv.open = true">
                     <span><?= esc(lang('Dashboard.quick_title')) ?></span>
                     <svg class="motion-action-icon size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6"></path>
@@ -346,7 +346,7 @@
                 <?php $lastStep = min(8, max(1, (int) $cv->last_step)); ?>
                 <?php $progress = (int) round($lastStep / 8 * 100); ?>
                 <?php $theme = $themes[$cv->theme_key] ?? null; ?>
-                <li class="motion-card dashboard-cv-card flex min-w-0 flex-col rounded-md border border-line bg-paper" data-reveal style="--i: <?= $index % 6 ?>">
+                <li class="motion-card dashboard-cv-card flex min-w-0 flex-col rounded-md border border-line bg-paper" data-reveal>
                     <?php if (is_array($theme)): ?>
                         <?= view('themes/thumbnail', ['theme' => $theme, 'featured' => false, 'compact' => true, 'motion' => true]) ?>
                     <?php else: ?>
@@ -369,7 +369,7 @@
                                 <span class="text-xs font-semibold tabular-nums text-ink"><?= esc((string) $progress) ?>%</span>
                             </div>
                             <div class="h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-label="<?= esc(lang('Dashboard.latest_progress')) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= esc((string) $progress) ?>">
-                                <span class="motion-progress-fill block h-full rounded-full bg-accent-700" style="--progress-value: <?= esc((string) ($progress / 100)) ?>"></span>
+                                <progress class="motion-progress-native block h-full w-full overflow-hidden rounded-full" max="100" value="<?= (int) $progress ?>"></progress>
                             </div>
                         </div>
                         <div class="mt-auto flex flex-wrap items-center gap-2 pt-5">

@@ -72,24 +72,68 @@ test('compiled dark theme overrides status palette tokens used by alert utilitie
 
 test('homepage hero surfaces follow the active color theme', () => {
     assert.match(css, /\.home-hero\s*\{[^}]*background:\s*var\(--color-paper\)/s);
-    assert.match(css, /\.home-hero__art\s*\{[^}]*background-color:\s*var\(--color-canvas\)/s);
-    assert.match(css, /\.home-hero__art::before\s*\{[^}]*background:\s*var\(--color-paper\)/s);
+    assert.match(css, /\.home-hero__art\s*\{[^}]*background:\s*var\(--color-canvas\)[^}]*background-image:\s*none/s);
+    assert.doesNotMatch(css, /\.home-hero__art::before\s*\{/);
 });
 
-test('dark mode primary buttons retain readable white text', () => {
+test('ATS Classic theme thumbnails use a centered monochrome document hierarchy', () => {
+    assert.match(css, /\.theme-preview--featured \.theme-preview__page\s*\{[^}]*max-width:\s*20rem/s);
+    assert.match(css, /\.theme-preview--featured \.theme-preview__page\[data-theme="ats-classic"\]\s*\{[^}]*min-height:\s*28\.25rem/s);
+    assert.match(css, /\.theme-preview__page\[data-theme="ats-classic"\] \.theme-preview__header\s*\{[^}]*justify-items:\s*center[^}]*text-align:\s*center/s);
+    assert.match(css, /\.theme-preview__page\[data-theme="ats-classic"\] \.theme-preview__header::after\s*\{[^}]*display:\s*none/s);
+    assert.match(css, /\.theme-preview__page\[data-theme="ats-classic"\] \.theme-preview__label\s*\{[^}]*text-transform:\s*none/s);
+    assert.match(css, /\.theme-preview__page\[data-theme="ats-classic"\] \.theme-preview__sample-name\s*\{[^}]*text-transform:\s*uppercase/s);
+    assert.match(css, /\.theme-preview__page\[data-theme="ats-classic"\] \.theme-preview__sample-entry ul\s*\{[^}]*list-style:\s*disc/s);
+    assert.match(css, /@media \(max-width:\s*639px\)[\s\S]*?\.theme-preview--featured \.theme-preview__page\[data-theme="ats-classic"\][\s\S]*?min-height:\s*16rem/);
+});
+
+test('compiled application styles use the Atelier palette and local fonts', () => {
+    assert.match(css, /--color-canvas:\s*#f4f0e8/i);
+    assert.match(css, /--color-paper:\s*#fffdfa/i);
+    assert.match(css, /--color-ink:\s*#1a1a1a/i);
+    assert.match(css, /--color-accent-700:\s*#a98b4f/i);
+    assert.match(css, /--font-sans:[^;]*Inter Variable/);
+    assert.match(css, /--font-display:[^;]*Newsreader Variable/);
+    assert.match(css, /font-family:\s*"Inter Variable"/);
+    assert.match(css, /font-family:\s*"Newsreader Variable"/);
+
+    const fontDirectory = path.resolve(__dirname, '..', '..', 'public', 'assets', 'fonts');
+    for (const file of [
+        'inter-latin-wght-normal.woff2',
+        'inter-latin-ext-wght-normal.woff2',
+        'newsreader-latin-wght-normal.woff2',
+        'newsreader-latin-ext-wght-normal.woff2',
+        'OFL-Inter.txt',
+        'OFL-Newsreader.txt',
+    ]) {
+        assert.ok(fs.existsSync(path.join(fontDirectory, file)), `missing local font asset ${file}`);
+    }
+});
+
+test('brass primary buttons keep readable ink text in both themes', () => {
     const darkTheme = css.match(/html\[data-theme="dark"\]\s*\{([^}]*)\}/);
     assert.ok(darkTheme, 'compiled stylesheet must include dark theme tokens');
 
-    for (const token of ['--color-accent-button', '--color-accent-button-hover']) {
-        const value = darkTheme[1].match(new RegExp(`${token}:\\s*(#[\\da-f]{6});`, 'i'));
-        assert.ok(value, `dark theme must define ${token}`);
-        const contrast = (luminance('#ffffff') + 0.05) / (luminance(value[1]) + 0.05);
-        assert.ok(contrast >= 4.5, `${token} must meet WCAG AA with white button text`);
+    const lightTheme = css.match(/html:not\(\[data-theme="dark"\]\)\s*\{([^}]*)\}/);
+    assert.ok(lightTheme, 'compiled stylesheet must include light button tokens');
+
+    for (const theme of [lightTheme[1], darkTheme[1]]) {
+        const background = theme.match(/--color-accent-button:\s*(#[\da-f]{6});/i);
+        const hover = theme.match(/--color-accent-button-hover:\s*(#[\da-f]{6});/i);
+        const foreground = theme.match(/--color-accent-button-text:\s*(#[\da-f]{6});/i);
+        assert.ok(background, 'theme must define the brass button surface');
+        assert.ok(hover, 'theme must define the brass hover surface');
+        assert.ok(foreground, 'theme must define the button text color');
+
+        for (const surface of [background[1], hover[1]]) {
+            const contrast = (luminance(surface) + 0.05) / (luminance(foreground[1]) + 0.05);
+            assert.ok(contrast >= 4.5, 'brass button text must meet WCAG AA');
+        }
     }
 
     assert.match(
         css,
-        /html\[data-theme="dark"\]\s+\.bg-accent-700\.text-white,[\s\S]*?background-color:\s*var\(--color-accent-button\)/,
+        /html\s+\.bg-accent-700\.text-white,[\s\S]*?background-color:\s*var\(--color-accent-button\)[\s\S]*?color:\s*var\(--color-accent-button-text\)/,
     );
     assert.match(
         css,

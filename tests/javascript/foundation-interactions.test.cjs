@@ -77,7 +77,6 @@ class MockInput extends MockElement {}
 
 function createTheme({
     storedTheme = null,
-    systemDark = false,
     reducedMotion = false,
     viewTransitionAvailable = false,
     viewTransitionThrows = false,
@@ -97,27 +96,21 @@ function createTheme({
     const documentListeners = new Map();
     const writes = [];
     const transitions = [];
-    const systemPreferenceListeners = [];
-    const systemPreference = {
-        matches: systemDark,
-        addEventListener: (eventName, listener) => {
-            assert.equal(eventName, 'change');
-            systemPreferenceListeners.push(listener);
-        },
-        addListener: (listener) => systemPreferenceListeners.push(listener),
-    };
+    const mediaQueries = [];
     const motionPreference = { matches: reducedMotion };
+    const themeColor = new MockElement();
+    themeColor.dataset.lightColor = '#f4f0e8';
+    themeColor.dataset.darkColor = '#0e0e10';
     const document = {
         documentElement: root,
         readyState: 'loading',
+        querySelector: (selector) => selector === 'meta[name="theme-color"]' ? themeColor : null,
         querySelectorAll: (selector) => selector === '[data-theme-toggle]' ? buttons : [],
         addEventListener: (name, listener) => documentListeners.set(name, listener),
     };
     const window = {
         matchMedia: (query) => {
-            if (query === '(prefers-color-scheme: dark)') {
-                return systemPreference;
-            }
+            mediaQueries.push(query);
             if (query === '(prefers-reduced-motion: reduce)') {
                 return motionPreference;
             }
@@ -180,11 +173,11 @@ function createTheme({
         get writes() {
             return writes;
         },
-        setSystemPreference(matches) {
-            systemPreference.matches = matches;
-            for (const listener of systemPreferenceListeners) {
-                listener({ matches });
-            }
+        get mediaQueries() {
+            return mediaQueries;
+        },
+        get themeColor() {
+            return themeColor;
         },
         window,
     };
@@ -255,45 +248,32 @@ function createPalette() {
     };
 }
 
-test('stored theme wins over system preference and updates persisted toggle aria state', () => {
-    const theme = createTheme({ storedTheme: 'dark', systemDark: false });
+test('stored dark preference is restored and toggle updates accessible state', () => {
+    const theme = createTheme({ storedTheme: 'dark' });
     const button = theme.addToggleButton();
     theme.dispatchReady();
 
     assert.equal(theme.window.cvTheme.get(), 'dark');
-    assert.equal(theme.root.style.colorScheme, 'dark');
+    assert.equal(theme.root.dataset.theme, 'dark');
+    assert.equal(theme.themeColor.getAttribute('content'), '#0e0e10');
     assert.equal(button.getAttribute('aria-pressed'), 'true');
     assert.equal(button.getAttribute('aria-label'), 'Aktifkan tema terang');
 
     theme.window.cvTheme.toggle();
 
     assert.equal(theme.window.cvTheme.get(), 'light');
-    assert.equal(theme.root.style.colorScheme, 'light');
+    assert.equal(theme.root.dataset.theme, 'light');
+    assert.equal(theme.themeColor.getAttribute('content'), '#f4f0e8');
     assert.equal(button.getAttribute('aria-pressed'), 'false');
     assert.equal(button.getAttribute('aria-label'), 'Aktifkan tema gelap');
     assert.deepEqual(theme.writes, [['cv-maker-theme', 'light']]);
 });
 
-test('system preference supplies the theme when there is no stored choice', () => {
-    const darkTheme = createTheme({ systemDark: true });
-    assert.equal(darkTheme.window.cvTheme.get(), 'dark');
-    assert.deepEqual(darkTheme.writes, []);
-
+test('light is the default without a stored preference or system-theme lookup', () => {
     const lightTheme = createTheme();
     assert.equal(lightTheme.window.cvTheme.get(), 'light');
-});
-
-test('follows system theme changes until the user stores a preference', () => {
-    const theme = createTheme();
-
-    theme.setSystemPreference(true);
-    assert.equal(theme.window.cvTheme.get(), 'dark');
-    assert.deepEqual(theme.writes, []);
-
-    theme.window.cvTheme.set('light');
-    theme.setSystemPreference(true);
-    assert.equal(theme.window.cvTheme.get(), 'light');
-    assert.deepEqual(theme.writes, [['cv-maker-theme', 'light']]);
+    assert.deepEqual(lightTheme.mediaQueries, ['(prefers-reduced-motion: reduce)']);
+    assert.deepEqual(lightTheme.writes, []);
 });
 
 test('animates explicit theme changes only when view transitions are available', async () => {
@@ -336,7 +316,6 @@ test('keeps the selected theme for the current page when storage is unavailable'
     const theme = createTheme({ storageAvailable: false });
 
     theme.window.cvTheme.set('dark');
-    theme.setSystemPreference(false);
 
     assert.equal(theme.window.cvTheme.get(), 'dark');
     assert.deepEqual(theme.writes, []);

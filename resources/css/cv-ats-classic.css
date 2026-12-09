@@ -1,0 +1,269 @@
+@font-face {
+    font-family: Arimo;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/assets/fonts/arimo-latin-400-normal.woff") format("woff");
+}
+
+@font-face {
+    font-family: Arimo;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/assets/fonts/arimo-latin-700-normal.woff") format("woff");
+}
+
+.cv-ats {
+    --cv-font: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
+    --cv-ink: #000000;
+    --cv-link: #1155cc;
+    --cv-body: 11pt;
+    --cv-heading: 17pt;
+    --cv-lh: 1.32;
+    --cv-gap: 12pt;
+    color: #000000;
+    color: var(--cv-ink);
+    font-family: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
+    font-family: var(--cv-font);
+    font-size: 11pt;
+    font-size: var(--cv-body);
+    line-height: 1.32;
+    line-height: var(--cv-lh);
+}
+
+.cv-ats *,
+.cv-ats *::before,
+.cv-ats *::after {
+    box-sizing: border-box;
+}
+
+.cv-ats.cv-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    max-width: 100%;
+    margin: 20px auto;
+    padding: 25.4mm;
+    background: #ffffff;
+    color: #000000;
+}
+
+.cv-ats a {
+    color: #1155cc;
+    color: var(--cv-link);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.cv-ats__header {
+    margin: 0 0 18pt;
+    padding-top: 18pt;
+    text-align: center;
+}
+
+.cv-ats__name {
+    margin: 0;
+    color: #000000;
+    font-size: 23pt;
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.cv-ats__headline,
+.cv-ats__contact {
+    margin: 6pt 0 0;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.32;
+}
+
+.cv-ats__headline {
+    font-weight: 700;
+}
+
+.cv-ats__contact {
+    margin-top: 4pt;
+}
+
+.cv-ats__separator {
+    padding: 0 3pt;
+}
+
+.cv-ats__section {
+    margin: 17.2pt 0 0;
+    margin-top: 17.2pt;
+    color: #000000;
+    break-inside: auto;
+    page-break-inside: auto;
+}
+
+.cv-ats__section-title {
+    margin: 0 0 8pt;
+    color: #000000;
+    font-size: 17pt;
+    font-size: var(--cv-heading, 17pt);
+    font-weight: 700;
+    line-height: 1.2;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+.cv-ats__paragraph {
+    margin: 0 0 12pt;
+    margin-bottom: var(--cv-gap);
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.32;
+    orphans: 2;
+    widows: 2;
+}
+
+.cv-ats__skill-group {
+    margin: 0 0 12pt;
+}
+
+.cv-ats__entry {
+    margin: 0 0 12pt;
+    margin-bottom: var(--cv-gap);
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.cv-ats__entry-title {
+    margin: 0;
+    color: #000000;
+    font-size: 11pt;
+    font-weight: 400;
+    line-height: 1.32;
+}
+
+.cv-ats__entry-title strong {
+    font-weight: 700;
+}
+
+.cv-ats__meta-separator {
+    padding: 0 2pt;
+}
+
+.cv-ats__list {
+    margin: 0 0 0 0.5in;
+    padding: 0;
+    list-style: disc;
+}
+
+.cv-ats__list li {
+    margin: 0;
+    padding: 0;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.32;
+    orphans: 2;
+    widows: 2;
+}
+
+.cv-ats__entry-title + .cv-ats__list {
+    margin-top: 8pt;
+}
+
+.cv-ats__certifications {
+    margin-bottom: 12pt;
+}
+
+.cv-ats__entry > .cv-ats__paragraph {
+    margin-top: 3pt;
+}
+
+.cv-ats--compact {
+    --cv-body: 10.5pt;
+    --cv-heading: 14pt;
+    --cv-gap: 8pt;
+    font-size: 10.5pt;
+}
+
+.cv-ats--compact .cv-ats__section {
+    margin-top: 12pt;
+}
+
+.cv-ats--compact .cv-ats__section-title {
+    margin-bottom: 8pt;
+    font-size: 14pt;
+}
+
+.cv-ats--compact .cv-ats__paragraph,
+.cv-ats--compact .cv-ats__entry-title,
+.cv-ats--compact .cv-ats__list li {
+    font-size: 10.5pt;
+}
+
+.cv-ats--compact .cv-ats__paragraph,
+.cv-ats--compact .cv-ats__skill-group,
+.cv-ats--compact .cv-ats__entry {
+    margin-bottom: 8pt;
+}
+
+.cv-ats--large {
+    --cv-body: 12.1pt;
+    --cv-gap: 13.2pt;
+    font-size: 12.1pt;
+}
+
+.cv-ats--large .cv-ats__name {
+    font-size: 25.3pt;
+}
+
+.cv-ats--large .cv-ats__headline,
+.cv-ats--large .cv-ats__contact,
+.cv-ats--large .cv-ats__paragraph,
+.cv-ats--large .cv-ats__entry-title,
+.cv-ats--large .cv-ats__list li {
+    font-size: 12.1pt;
+}
+
+.cv-ats--large .cv-ats__section {
+    margin-top: 19.8pt;
+}
+
+.cv-ats--large .cv-ats__section-title {
+    font-size: 18.7pt;
+}
+
+.cv-ats--ink-links a {
+    color: #000000;
+}
+
+@page {
+    size: A4;
+    margin: 25.4mm;
+}
+
+@media screen and (max-width: 700px) {
+    .cv-ats.cv-sheet {
+        width: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 24px;
+    }
+}
+
+@media print {
+    .cv-ats {
+        font-family: Arimo, Arial, "Liberation Sans", Helvetica, sans-serif;
+    }
+
+    .cv-ats.cv-sheet {
+        width: auto;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+    }
+
+    .cv-ats__section-title,
+    .cv-ats__entry,
+    .cv-ats__list li {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

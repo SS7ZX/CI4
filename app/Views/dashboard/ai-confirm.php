@@ -85,8 +85,8 @@
             </label>
             <div class="flex flex-wrap items-center gap-3">
                 <button class="motion-button inline-flex min-h-11 items-center justify-center rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900 disabled:cursor-wait disabled:opacity-60" type="submit" x-bind:disabled="pending" x-bind:aria-busy="pending.toString()">
-                    <span class="motion-button-label" x-show="!pending"><?= esc(lang('Dashboard.ai_generate')) ?></span>
-                    <span class="sr-only" x-cloak x-show="pending"><?= esc(lang('Dashboard.ai_generating')) ?></span>
+                    <span class="motion-button-label" x-bind:hidden="!(!pending)"><?= esc(lang('Dashboard.ai_generate')) ?></span>
+                    <span class="sr-only" x-cloak x-bind:hidden="!(pending)"><?= esc(lang('Dashboard.ai_generating')) ?></span>
                 </button>
                 <a class="inline-flex min-h-11 items-center text-sm font-medium text-accent-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('dashboard')) ?>"><?= esc(lang('Dashboard.ai_back')) ?></a>
             </div>

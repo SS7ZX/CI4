@@ -4,7 +4,7 @@ $steps = lang('Dashboard.ai_steps');
 <nav class="mt-6" aria-label="<?= esc(lang('Dashboard.ai_progress_label')) ?>">
     <?php $progressPercent = count($steps) > 1 ? (($currentStep - 1) / (count($steps) - 1)) * 100 : 100; ?>
     <div class="ai-progress-track mb-3" aria-hidden="true" data-ai-progress data-current-step="<?= (int) $currentStep ?>" data-step-count="<?= count($steps) ?>">
-        <span style="--progress-to: <?= esc((string) ($progressPercent / 100)) ?>"></span>
+        <span></span>
     </div>
     <ol class="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
         <?php foreach ($steps as $index => $label): ?>

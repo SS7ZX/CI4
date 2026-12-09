@@ -52,6 +52,10 @@ final class CvBuilder extends BaseController
             }
         }
         $state['cv']['id'] = $cvId;
+        if (($state['cv']['theme_key'] ?? null) === 'ats-classic') {
+            $state['cv']['paper_size'] = 'a4';
+            $state['cv']['link_color'] = $state['cv']['settings']['ats_link_color'] ?? 'blue';
+        }
         $sectionLabels = [];
         foreach ([
             'profile'         => 'full_name',
@@ -94,6 +98,7 @@ final class CvBuilder extends BaseController
             'messages' => [
                 'saving' => lang('CvBuilder.saving'),
                 'saved' => lang('CvBuilder.saved'),
+                'scoringSaveError' => lang('CvBuilder.saved_scoring_error'),
                 'saveError' => lang('CvBuilder.save_error'),
                 'reviewStatus' => lang('CvBuilder.review_status'),
                 'pageCountLoading' => lang('CvBuilder.page_count_loading'),

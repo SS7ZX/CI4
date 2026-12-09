@@ -7,7 +7,11 @@
     const patterns = [
         ['email', /(?<![\w.+-])[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+(?![\w-])/giu],
         ['phone', /(?<!\w)(?:\+?62|0)(?:[\s().-]*\d){8,13}(?!\w)/gu],
-        ['address', /\b(?:jalan|jl\.?|jln\.?)\s+[^,\r\n]+?(?=\s+\b(?:tinggal|berdomisili|mengelola|bekerja|memiliki|membuat|menyusun|mengembangkan)\b|[,;\r\n]|$)/giu],
+        ['identity', /(?<!\d)(?:\d[\s.-]?){9,19}\d(?!\d)/gu],
+        ['identity', /(?<![\p{L}\d@])(?:(?:https?:\/\/|www\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)(?:\/[^\s<>"'(),;!?]*)?/giu],
+        ['phone', /(?<!\p{L})(?:nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)(?:(?:[\s,.-]+)(?:nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)){7,}(?!\p{L})/giu],
+        ['address', /(?<!\p{L})(?:jalan|jl\.?|jln\.?|gang|gg\.?)\s+[^,\r\n]+?(?=\s+\b(?:tinggal|berdomisili|mengelola|bekerja|memiliki|membuat|menyusun|mengembangkan)\b|[,;\r\n]|$)/giu],
+        ['address', /(?<![\p{L}\d])(?:RT\s*\d{1,3}\s*(?:[\/.-]\s*)?RW\s*\d{1,3}|RW\s*\d{1,3}\s*(?:[\/.-]\s*)?RT\s*\d{1,3})\b/giu],
     ];
 
     const escapePattern = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -104,7 +108,6 @@
                 fragment.appendChild(document.createTextNode(text.slice(cursor, match.start)));
                 const token = document.createElement('mark');
                 token.className = 'ai-pii-token';
-                token.style.setProperty('--i', String(index));
                 const mask = document.createElement('span');
                 mask.className = 'ai-mask-token';
                 mask.dataset.masked = String(maskMode === 'masked');

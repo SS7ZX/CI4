@@ -158,6 +158,32 @@ test('starts with detected personal data masked and allows a width-preserving pr
     assert.equal(harness.sourceField.value, originalStory);
 });
 
+test('previews synthetic IDs, URLs, account numbers, spoken numbers, and Indonesian address forms as masked', () => {
+    const story = 'NIK 3174012345678901, rekening 123456789012, profil linkedin.example.test/in/dina-pratama, '
+        + 'kontak nol delapan satu dua tiga empat lima enam tujuh delapan, alamat Gang Melati No. 8, RT 03/RW 04, '
+        + 'Gg. Kenanga No. 2, RT 04 RW 05.';
+    const harness = createHarness(story);
+    const originals = harness.preview.children
+        .filter((token) => token.className === 'ai-pii-token')
+        .map((token) => token.children[0].children[0].textContent);
+
+    for (const sensitiveValue of [
+        '3174012345678901',
+        '123456789012',
+        'linkedin.example.test/in/dina-pratama',
+        'nol delapan satu dua tiga empat lima enam tujuh delapan',
+        'Gang Melati No. 8',
+        'RT 03/RW 04',
+        'Gg. Kenanga No. 2',
+        'RT 04 RW 05',
+    ]) {
+        assert.ok(
+            originals.some((original) => original.includes(sensitiveValue)),
+            `expected preview to mask "${sensitiveValue}"`,
+        );
+    }
+});
+
 test('counts Unicode characters and announces threshold changes', () => {
     const harness = createHarness('é');
 

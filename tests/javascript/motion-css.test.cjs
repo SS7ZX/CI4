@@ -14,7 +14,27 @@ const motionSource = fs.readFileSync(
 
 test('compiled stylesheet includes progressive page and builder transitions', () => {
     assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/);
-    assert.match(css, /\.motion-step-enter-active,[\s\S]*?transition:[\s\S]*?opacity[\s\S]*?transform/);
+    assert.match(css, /\.motion-builder-step\.is-active\s*\{[^}]*animation:[^;]*builder-step-enter/s);
+    assert.match(css, /@keyframes builder-step-enter/);
+});
+
+test('Alpine visibility and motion remain compatible with the strict style attribute policy', () => {
+    const views = fs.readdirSync(path.resolve(__dirname, '..', '..', 'app', 'Views'), { recursive: true })
+        .filter((file) => file.endsWith('.php'))
+        .map((file) => fs.readFileSync(path.resolve(__dirname, '..', '..', 'app', 'Views', file), 'utf8'))
+        .join('\n');
+    const layout = fs.readFileSync(
+        path.resolve(__dirname, '..', '..', 'app', 'Views', 'layouts', 'main.php'),
+        'utf8',
+    );
+
+    assert.doesNotMatch(views, /\bx-show\s*=/);
+    assert.doesNotMatch(views, /\bx-transition:/);
+    assert.match(views, /\bx-bind:hidden\s*=/);
+    assert.match(layout, /name="htmx-config" content='\{"includeIndicatorStyles":false\}'/);
+    assert.match(css, /\.htmx-indicator\s*\{[^}]*visibility:\s*hidden/);
+    assert.match(motionSource, /\.theme-drawer-backdrop\.is-open/);
+    assert.match(motionSource, /\.motion-export-dialog\.is-open/);
 });
 
 test('compiled stylesheet includes a bounded transition for user theme changes', () => {
@@ -53,7 +73,7 @@ test('compiled stylesheet includes named transitions, the navigation line, and d
     assert.match(css, /\.ai-wizard-page\.ai-wizard-entering\[data-motion-direction="forward"\]/);
     assert.match(css, /html\.ai-wizard-backward::view-transition-old\(page-content\)/);
     assert.match(css, /--duration-tooltip-delay:\s*300ms/);
-    assert.match(css, /--duration-auth-intro:\s*900ms/);
+    assert.match(css, /\.auth-paper\s*\{[^}]*animation:\s*fade-rise var\(--duration-slow\)/s);
 });
 
 test('motion transitions do not animate layout, color, or shadow properties', () => {
@@ -94,5 +114,12 @@ test('compiled reduced-motion rules suppress nonessential movement', () => {
     assert.match(
         css,
         /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?html\.motion-ready \.reveal-stagger > \*[\s\S]*?transform:\s*none/,
+    );
+});
+
+test('toast region stays within the viewport on narrow screens', () => {
+    assert.match(
+        motionSource,
+        /\.motion-toast-region\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\);[^}]*right:\s*1rem;[^}]*width:\s*min\(24rem, calc\(100vw - 2rem\)\);/s,
     );
 });

@@ -441,6 +441,67 @@ final class CvAiWorkflowTest extends CIUnitTestCase
         }
     }
 
+    public function testAiGenerationAndRefinementSharePerUserRateLimit(): void
+    {
+        $userId = $this->createUser('ai-rate-limit@example.test', 'airatelimit');
+        service('throttler')->remove('cv-ai-generation-' . $userId);
+        auth()->loginById($userId);
+        $this->withSession($_SESSION);
+        config(CvAi::class)->enabled = true;
+
+        $generator = $this->createMock(CvAiDraftGeneratorInterface::class);
+        $generator->expects($this->exactly(5))
+            ->method('generate')
+            ->willReturn(new CvAiDraft(
+                'Koordinator Proyek',
+                'Koordinator proyek berpengalaman.',
+                'Mengelola proyek.',
+                'Administrasi Bisnis',
+                'Manajemen proyek',
+            ));
+        $generator->expects($this->never())->method('refineSummary');
+        Services::injectMock('cvAiDraftGenerator', $generator);
+
+        try {
+            foreach (range(1, 5) as $attempt) {
+                $response = $this->withHeaders([
+                    'X-CSRF-TOKEN' => csrf_hash(),
+                    'Accept'       => 'text/html',
+                ])->post('/dashboard/cv/ai/generate', [
+                    'full_name'       => 'Rani Contoh',
+                    'target_role'     => 'Koordinator Proyek',
+                    'sanitized_story' => 'Mengelola proyek dan menyusun laporan berkala.',
+                    'ai_consent'      => '1',
+                ]);
+                $response->assertOK();
+            }
+
+            $limited = $this->withHeaders([
+                'X-CSRF-TOKEN' => csrf_hash(),
+                'Accept'       => 'text/html',
+            ])->post('/dashboard/cv/ai/summary/refine', [
+                'full_name' => 'Rani Contoh',
+                'headline' => 'Koordinator Proyek',
+                'email' => '',
+                'phone' => '',
+                'city' => '',
+                'summary' => '',
+                'experience' => 'Mengelola proyek.',
+                'education' => 'Administrasi Bisnis',
+                'skills' => 'Manajemen proyek',
+                'sanitized_story' => 'Mengelola proyek dan menyusun laporan berkala.',
+                'summary_instruction' => 'Buat ringkasan lebih lengkap.',
+                'additional_facts' => '',
+                'ai_consent' => '1',
+            ]);
+
+            $limited->assertOK();
+            $limited->assertSee(lang('Dashboard.ai_rate_limited'));
+        } finally {
+            auth()->logout();
+        }
+    }
+
     public function testNewPersonalDataMustBeReviewedBeforeGeneration(): void
     {
         $userId = $this->createUser('ai-redact@example.test', 'aireda');

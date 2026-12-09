@@ -5,6 +5,7 @@ namespace Config;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\FrameworkException;
 use CodeIgniter\HotReloader\HotReloader;
+use CodeIgniter\Shield\Entities\User;
 
 /*
  * --------------------------------------------------------------------
@@ -54,4 +55,22 @@ Events::on('pre_system', static function (): void {
             });
         }
     }
+});
+
+Events::on('login', static function (mixed $payload): void {
+    if (! $payload instanceof User) {
+        throw new \LogicException('The login event did not provide an authenticated user.');
+    }
+
+    $field = config(Auth::class)->sessionConfig['field'] ?? null;
+    if (! is_string($field) || $field === '') {
+        throw new \LogicException('The authenticated user session field is not configured.');
+    }
+    $sessionUser = session()->get($field);
+    if (! is_array($sessionUser)) {
+        throw new \LogicException('The authenticated user session is missing.');
+    }
+
+    $sessionUser['credential_version'] = hash('sha256', $payload->getPasswordHash() ?? '');
+    session()->set($field, $sessionUser);
 });

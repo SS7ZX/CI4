@@ -1,84 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
 <head>
     <meta charset="utf-8">
-    <title><?= lang('Errors.badRequest') ?></title>
-
-    <style>
-        div.logo {
-            height: 200px;
-            width: 155px;
-            display: inline-block;
-            opacity: 0.08;
-            position: absolute;
-            top: 2rem;
-            left: 50%;
-            margin-left: -73px;
-        }
-        body {
-            height: 100%;
-            background: #fafafa;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            color: #777;
-            font-weight: 300;
-        }
-        h1 {
-            font-weight: lighter;
-            letter-spacing: normal;
-            font-size: 3rem;
-            margin-top: 0;
-            margin-bottom: 0;
-            color: #222;
-        }
-        .wrap {
-            max-width: 1024px;
-            margin: 5rem auto;
-            padding: 2rem;
-            background: #fff;
-            text-align: center;
-            border: 1px solid #efefef;
-            border-radius: 0.5rem;
-            position: relative;
-        }
-        pre {
-            white-space: normal;
-            margin-top: 1.5rem;
-        }
-        code {
-            background: #fafafa;
-            border: 1px solid #efefef;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            display: block;
-        }
-        p {
-            margin-top: 1.5rem;
-        }
-        .footer {
-            margin-top: 2rem;
-            border-top: 1px solid #efefef;
-            padding: 1em 2em 0 2em;
-            font-size: 85%;
-            color: #999;
-        }
-        a:active,
-        a:link,
-        a:visited {
-            color: #dd4814;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#f4f0e8" data-light-color="#f4f0e8" data-dark-color="#0e0e10">
+    <title><?= esc(lang('Errors.badRequest')) ?> | <?= esc(lang('App.app_name')) ?></title>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/app.css'), 'attr') ?>">
+    <script src="<?= esc(base_url('assets/js/theme.js'), 'attr') ?>"></script>
 </head>
-<body>
-<div class="wrap">
-    <h1>400</h1>
-
-    <p>
-        <?php if (ENVIRONMENT !== 'production') : ?>
-            <?= nl2br(esc($message)) ?>
-        <?php else : ?>
-            <?= lang('Errors.sorryBadRequest') ?>
-        <?php endif; ?>
-    </p>
-</div>
+<body class="grid min-h-screen place-items-center bg-canvas px-5 py-10 font-sans text-ink">
+    <main class="w-full max-w-xl border-y border-line bg-paper px-6 py-10 sm:px-10" aria-labelledby="error-title">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent-900"><?= esc(lang('App.app_name')) ?></p>
+        <p class="mt-5 border-b border-line pb-4 font-display text-6xl font-semibold tabular-nums text-accent-700" aria-hidden="true">400</p>
+        <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight" id="error-title"><?= esc(lang('Errors.badRequest')) ?></h1>
+        <p class="mt-3 text-sm leading-7 text-muted">
+            <?php if (ENVIRONMENT !== 'production') : ?>
+                <?= nl2br(esc($message)) ?>
+            <?php else : ?>
+                <?= esc(lang('Errors.sorryBadRequest')) ?>
+            <?php endif; ?>
+        </p>
+        <a class="atelier-primary-action mt-7 inline-flex min-h-11 items-center justify-center rounded-md px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(site_url('/'), 'attr') ?>"><?= esc(lang('Errors.return_home')) ?></a>
+    </main>
 </body>
 </html>

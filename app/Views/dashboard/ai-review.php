@@ -89,8 +89,8 @@
                         <p class="mt-1 text-sm text-red-800" role="alert"><?= esc($errors['ai_consent']) ?></p>
                     <?php endif; ?>
                     <button class="mt-4 inline-flex min-h-11 items-center justify-center rounded-md border border-accent-800 bg-paper px-4 text-sm font-semibold text-accent-900 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700 disabled:cursor-wait disabled:opacity-60" type="submit" name="action" value="refine" formaction="<?= esc(same_origin_url((string) url_to('cv-ai-summary-refine'))) ?>" x-bind:disabled="pendingAction !== ''">
-                        <span x-show="pendingAction !== 'refine'"><?= esc(lang('Dashboard.ai_refine_button')) ?></span>
-                        <span x-cloak x-show="pendingAction === 'refine'"><?= esc(lang('Dashboard.ai_refining')) ?></span>
+                        <span x-bind:hidden="!(pendingAction !== 'refine')"><?= esc(lang('Dashboard.ai_refine_button')) ?></span>
+                        <span x-cloak x-bind:hidden="!(pendingAction === 'refine')"><?= esc(lang('Dashboard.ai_refining')) ?></span>
                     </button>
                 </section>
             </div>
@@ -110,8 +110,8 @@
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
                 <button class="inline-flex min-h-11 items-center justify-center rounded-md bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-900 disabled:cursor-wait disabled:opacity-60" type="submit" name="action" value="save" data-ai-direction="forward" x-bind:disabled="pendingAction !== ''">
-                    <span x-show="pendingAction !== 'save'"><?= esc(lang('Dashboard.ai_save')) ?></span>
-                    <span x-cloak x-show="pendingAction === 'save'"><?= esc(lang('Dashboard.ai_saving')) ?></span>
+                    <span x-bind:hidden="!(pendingAction !== 'save')"><?= esc(lang('Dashboard.ai_save')) ?></span>
+                    <span x-cloak x-bind:hidden="!(pendingAction === 'save')"><?= esc(lang('Dashboard.ai_saving')) ?></span>
                 </button>
                 <a class="inline-flex min-h-11 items-center text-sm font-medium text-accent-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('dashboard')) ?>"><?= esc(lang('Dashboard.ai_back')) ?></a>
             </div>

@@ -18,9 +18,10 @@ foreach ($themes as $theme) {
             <label for="paper-size" class="mb-1 block text-sm font-semibold text-ink"><?= esc(lang('CvBuilder.paper_size')) ?></label>
             <select id="paper-size" class="min-h-11 w-full rounded-md border border-line bg-paper px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" x-model="state.cv.paper_size">
                 <option value="a4"><?= esc(lang('CvBuilder.paper_a4')) ?></option>
-                <option value="letter"><?= esc(lang('CvBuilder.paper_letter')) ?></option>
+                <option value="letter" x-bind:disabled="selectedTheme === 'ats-classic'"><?= esc(lang('CvBuilder.paper_letter')) ?></option>
             </select>
-            <p class="mt-1 text-sm text-red-800" x-show="errors.paper_size" x-text="errors.paper_size" role="alert"></p>
+            <p class="mt-1 text-xs text-muted" x-cloak x-bind:hidden="!(selectedTheme === 'ats-classic')"><?= esc(lang('CvBuilder.ats_paper_note')) ?></p>
+            <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors.paper_size)" x-text="errors.paper_size" role="alert"></p>
         </div>
         <div>
             <label for="font-scale" class="mb-1 block text-sm font-semibold text-ink"><?= esc(lang('CvBuilder.font_scale')) ?></label>
@@ -29,7 +30,7 @@ foreach ($themes as $theme) {
                 <option value="medium"><?= esc(lang('CvBuilder.font_medium')) ?></option>
                 <option value="large"><?= esc(lang('CvBuilder.font_large')) ?></option>
             </select>
-            <p class="mt-1 text-sm text-red-800" x-show="errors.font_scale" x-text="errors.font_scale" role="alert"></p>
+            <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors.font_scale)" x-text="errors.font_scale" role="alert"></p>
         </div>
         <div class="border-t border-line pt-4">
             <h3 class="text-sm font-semibold text-ink"><?= esc(lang('Themes.current_theme')) ?></h3>
@@ -48,18 +49,32 @@ foreach ($themes as $theme) {
                 <?= esc(lang('Themes.change_theme')) ?>
             </button>
         </div>
-        <fieldset>
+        <fieldset x-cloak x-bind:hidden="!(selectedTheme !== 'ats-classic')">
             <legend class="mb-2 text-sm font-semibold text-ink"><?= esc(lang('CvBuilder.accent_color')) ?></legend>
             <div class="flex flex-wrap gap-2">
                 <template x-for="color in selectedPalette()" x-bind:key="color">
                     <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-line bg-paper px-2.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-700">
                         <input class="size-4 accent-accent-700" type="radio" name="accent_color" x-model="state.cv.accent_color" x-bind:value="color">
-                        <span class="size-4 rounded-sm border border-line" x-bind:style="`background-color: ${color}`" aria-hidden="true"></span>
+                        <span class="size-4 rounded-sm border border-line bg-accent-700" aria-hidden="true"></span>
                         <span class="sr-only" x-text="color"></span>
                     </label>
                 </template>
             </div>
-            <p class="mt-1 text-sm text-red-800" x-show="errors.accent_color" x-text="errors.accent_color" role="alert"></p>
+            <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors.accent_color)" x-text="errors.accent_color" role="alert"></p>
+        </fieldset>
+        <fieldset x-cloak x-bind:hidden="!(selectedTheme === 'ats-classic')">
+            <legend class="mb-2 text-sm font-semibold text-ink"><?= esc(lang('CvBuilder.link_color')) ?></legend>
+            <div class="space-y-2">
+                <label class="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input class="size-4 accent-accent-700" type="radio" name="ats_link_color" value="blue" x-model="state.cv.link_color">
+                    <span><?= esc(lang('CvBuilder.link_color_blue')) ?></span>
+                </label>
+                <label class="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input class="size-4 accent-accent-700" type="radio" name="ats_link_color" value="ink" x-model="state.cv.link_color">
+                    <span><?= esc(lang('CvBuilder.link_color_ink')) ?></span>
+                </label>
+            </div>
+            <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors.link_color)" x-text="errors.link_color" role="alert"></p>
         </fieldset>
 
         <div class="border-t border-line pt-4">
@@ -87,7 +102,6 @@ foreach ($themes as $theme) {
                 class="preview-iframe preview-zoom-target mx-auto h-[72vh] min-h-128 w-full max-w-208 border border-line bg-white"
                 title="<?= esc(lang('CvBuilder.pdf_preview_title')) ?>"
                 loading="lazy"
-                x-bind:style="`--preview-zoom: ${previewZoom}`"
                 x-bind:src="previewFrameUrl"
                 x-bind:class="previewUpdating ? 'is-loading' : ''"
                 x-on:load="previewLoaded()"
@@ -98,15 +112,10 @@ foreach ($themes as $theme) {
 </div>
 
 <div
-    class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+    class="motion-export-dialog fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
     x-cloak
-    x-show="exportOpen"
-    x-transition:enter="motion-dialog-enter-active"
-    x-transition:enter-start="motion-dialog-enter-start"
-    x-transition:enter-end="motion-dialog-enter-end"
-    x-transition:leave="motion-dialog-leave-active"
-    x-transition:leave-start="motion-dialog-leave-start"
-    x-transition:leave-end="motion-dialog-leave-end"
+    x-bind:hidden="!(exportOpen)"
+    x-bind:class="exportOpen ? 'is-open' : ''"
     x-on:keydown.escape.window="closeExport()"
     x-on:keydown.tab="trapExportFocus($event)"
     role="dialog"
@@ -118,12 +127,12 @@ foreach ($themes as $theme) {
     <section class="w-full max-w-md rounded-md border border-line bg-paper p-5 sm:p-7">
         <h3 class="text-lg font-semibold" id="export-dialog-title"><?= esc(lang('CvBuilder.export_dialog_title')) ?></h3>
         <ol class="export-ledger mt-5" aria-label="<?= esc(lang('CvBuilder.export_dialog_title')) ?>">
-            <li class="export-ledger-step" x-bind:class="exportStep >= 1 ? 'is-complete' : ''" x-bind:style="exportStep >= 2 ? '--ledger-progress:1' : ''"><span class="sr-only"><?= esc(lang('CvBuilder.export_save_step')) ?></span>1</li>
-            <li class="export-ledger-step" x-bind:class="exportStep >= 2 ? 'is-complete' : ''" x-bind:style="exportStep >= 3 ? '--ledger-progress:1' : ''"><span class="sr-only"><?= esc(lang('CvBuilder.export_generate_step')) ?></span>2</li>
+            <li class="export-ledger-step" x-bind:class="(exportStep >= 1 ? 'is-complete ' : '') + (exportStep >= 2 ? 'ledger-progress-active' : '')"><span class="sr-only"><?= esc(lang('CvBuilder.export_save_step')) ?></span>1</li>
+            <li class="export-ledger-step" x-bind:class="(exportStep >= 2 ? 'is-complete ' : '') + (exportStep >= 3 ? 'ledger-progress-active' : '')"><span class="sr-only"><?= esc(lang('CvBuilder.export_generate_step')) ?></span>2</li>
             <li class="export-ledger-step" x-bind:class="exportStep >= 3 ? 'is-complete' : ''"><span class="sr-only"><?= esc(lang('CvBuilder.export_ready_step')) ?></span>3</li>
         </ol>
         <p class="mt-4 text-sm text-muted" role="status" aria-live="polite" x-text="exportStatus"></p>
-        <p class="export-stamp mt-4 text-sm font-semibold text-accent-900" x-bind:class="exportStep === 3 ? 'is-stamped' : ''" x-show="exportStep === 3"><?= esc(lang('CvBuilder.export_success')) ?></p>
+        <p class="export-stamp mt-4 text-sm font-semibold text-accent-900" x-bind:class="exportStep === 3 ? 'is-stamped' : ''" x-bind:hidden="!(exportStep === 3)"><?= esc(lang('CvBuilder.export_success')) ?></p>
         <button class="mt-5 min-h-10 rounded-md border border-line px-4 text-sm font-semibold" type="button" x-on:click="closeExport()" x-bind:disabled="exportBusy" x-ref="exportClose"><?= esc(lang('CvBuilder.export_close')) ?></button>
     </section>
 </div>

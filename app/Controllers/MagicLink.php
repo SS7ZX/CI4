@@ -36,7 +36,7 @@ final class MagicLink extends ShieldMagicLinkController
         ]);
         $user = $this->provider->findByCredentials(['email' => $email]);
         if ($user === null) {
-            return view(setting('Auth.views')['magic-link-message']);
+            return $this->magicLinkMessage();
         }
 
         $emailConfig = config('Email');
@@ -48,9 +48,7 @@ final class MagicLink extends ShieldMagicLinkController
                 (string) url_to('verify-magic-link') . '?token=' . rawurlencode($token),
             );
 
-            return view(setting('Auth.views')['magic-link-message'], [
-                'developmentMagicLinkUrl' => $verificationUrl,
-            ]);
+            return $this->magicLinkMessage($verificationUrl);
         }
         if (! $smtpConfigured) {
             log_message('error', 'Permintaan tautan masuk ditolak karena konfigurasi SMTP tidak lengkap.');
@@ -61,6 +59,20 @@ final class MagicLink extends ShieldMagicLinkController
         }
 
         return parent::loginAction();
+    }
+
+    protected function displayMessage(): string
+    {
+        return $this->magicLinkMessage();
+    }
+
+    private function magicLinkMessage(string $developmentActionUrl = ''): string
+    {
+        return view(setting('Auth.views')['magic-link-message'], [
+            'title' => lang('Auth.checkYourEmail'),
+            'confirmationType' => 'magic_link',
+            'developmentActionUrl' => $developmentActionUrl,
+        ]);
     }
 
     private function createDevelopmentMagicLink(User $user): string

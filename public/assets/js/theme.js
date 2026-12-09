@@ -1,8 +1,8 @@
 (() => {
     const root = document.documentElement;
     const storageKey = 'cv-maker-theme';
-    const systemPreference = window.matchMedia?.('(prefers-color-scheme: dark)') || null;
     const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
 
     const readStoredTheme = () => {
         try {
@@ -13,10 +13,7 @@
         }
     };
 
-    let storedTheme = readStoredTheme();
-    let hasExplicitPreference = storedTheme !== null;
-
-    const systemTheme = () => systemPreference?.matches ? 'dark' : 'light';
+    const storedTheme = readStoredTheme();
 
     const updateToggleButtons = (theme) => {
         for (const button of document.querySelectorAll('[data-theme-toggle]')) {
@@ -31,16 +28,15 @@
 
     const applyTheme = (theme) => {
         root.dataset.theme = theme;
-        root.style.colorScheme = theme;
+        themeColor?.setAttribute('content', themeColor.dataset[`${theme}Color`]);
         updateToggleButtons(theme);
     };
 
-    const currentTheme = storedTheme || systemTheme();
+    const currentTheme = storedTheme || 'light';
     applyTheme(currentTheme);
 
     const setTheme = (theme) => {
         const nextTheme = theme === 'dark' ? 'dark' : 'light';
-        hasExplicitPreference = true;
         try {
             localStorage.setItem(storageKey, nextTheme);
         } catch (_error) {
@@ -74,29 +70,6 @@
             clearTransitionState();
         }
     };
-
-    const followSystemPreference = (event) => {
-        if (hasExplicitPreference) {
-            return;
-        }
-
-        storedTheme = readStoredTheme();
-        if (storedTheme !== null) {
-            hasExplicitPreference = true;
-            applyTheme(storedTheme);
-            return;
-        }
-
-        applyTheme(event.matches ? 'dark' : 'light');
-    };
-
-    if (systemPreference && ! hasExplicitPreference) {
-        if (typeof systemPreference.addEventListener === 'function') {
-            systemPreference.addEventListener('change', followSystemPreference);
-        } else if (typeof systemPreference.addListener === 'function') {
-            systemPreference.addListener(followSystemPreference);
-        }
-    }
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {

@@ -12,6 +12,21 @@ use RuntimeException;
 
 final class CvRenderService
 {
+    private const DEFAULT_SECTION_ORDER = [
+        'profile',
+        'summary',
+        'experience',
+        'education',
+        'skills',
+        'links',
+        'projects',
+        'certifications',
+        'organizations',
+        'awards',
+        'languages',
+        'custom_sections',
+    ];
+
     private const SECTION_MAP = [
         'profile'         => 'full_name',
         'summary'         => 'summary_label',
@@ -34,7 +49,7 @@ final class CvRenderService
     }
 
     /**
-     * @return array{cv: array<string, mixed>, profile: array<string, mixed>, sections: list<array{key: string, label: string, visible: bool, content: mixed, items: list<array<string, mixed>>}>}
+     * @return array{cv: array<string, mixed>, profile: array<string, mixed>, sections: list<array{key: string, label: string, visible: bool, content: mixed, items: list<array<string, mixed>>}>, section_order_customized: bool}
      */
     public function buildDocument(int|string $userId, string $cvId): array
     {
@@ -55,6 +70,13 @@ final class CvRenderService
                 'sort_order'=> (int) $raw['sort_order'],
             ];
         }
+        $storedSectionOrder = array_keys($sectionsByKey);
+        usort(
+            $storedSectionOrder,
+            static fn (string $left, string $right): int => ($sectionsByKey[$left]['sort_order'] ?? PHP_INT_MAX) <=> ($sectionsByKey[$right]['sort_order'] ?? PHP_INT_MAX),
+        );
+        $sectionOrderCustomized = $storedSectionOrder !== []
+            && $storedSectionOrder !== self::DEFAULT_SECTION_ORDER;
 
         $orderedKeys = array_keys(self::SECTION_MAP);
         if ($sectionsByKey !== []) {
@@ -112,10 +134,16 @@ final class CvRenderService
             ];
         }
 
+        $cvData = $cv->toRawArray();
+        if ($cvData['theme_key'] === 'ats-classic') {
+            $cvData['paper_size'] = 'a4';
+        }
+
         return [
-            'cv'       => $cv->toRawArray(),
-            'profile'  => $profile,
-            'sections' => $sections,
+            'cv'                      => $cvData,
+            'profile'                 => $profile,
+            'sections'                => $sections,
+            'section_order_customized'=> $sectionOrderCustomized,
         ];
     }
 
@@ -150,19 +178,21 @@ final class CvRenderService
             'large' => 1.1,
             default => 1.0,
         };
-        $css .= sprintf(
-            "\n.cv-document{font-size:%.2fpt}.cv-header h1{font-size:%.2fpt}.cv-headline{font-size:%.2fpt}.cv-contact,.cv-meta{font-size:%.2fpt}.cv-section h2{font-size:%.2fpt}.cv-entry h3{font-size:%.2fpt}.cv-subtitle{font-size:%.2fpt}.cv-section h2,.cv-document a{color:%s}.cv-section h2{border-color:%s}.cv-header{border-color:%s}\n",
-            10.0 * $scale,
-            22.0 * $scale,
-            12.0 * $scale,
-            9.0 * $scale,
-            11.5 * $scale,
-            10.5 * $scale,
-            10.0 * $scale,
-            $accentColor,
-            $accentColor,
-            $accentColor,
-        );
+        if ($themeKey !== 'ats-classic') {
+            $css .= sprintf(
+                "\n.cv-document{font-size:%.2fpt}.cv-header h1{font-size:%.2fpt}.cv-headline{font-size:%.2fpt}.cv-contact,.cv-meta{font-size:%.2fpt}.cv-section h2{font-size:%.2fpt}.cv-entry h3{font-size:%.2fpt}.cv-subtitle{font-size:%.2fpt}.cv-section h2,.cv-document a{color:%s}.cv-section h2{border-color:%s}.cv-header{border-color:%s}\n",
+                10.0 * $scale,
+                22.0 * $scale,
+                12.0 * $scale,
+                9.0 * $scale,
+                11.5 * $scale,
+                10.5 * $scale,
+                10.0 * $scale,
+                $accentColor,
+                $accentColor,
+                $accentColor,
+            );
+        }
 
         $content = view('themes/' . $themeKey . '/template', [
             'document' => $document,
@@ -174,6 +204,9 @@ final class CvRenderService
             'css'     => $css,
             'theme'   => $theme,
             'paper'   => $document['cv']['paper_size'] ?? 'a4',
+            'locale'  => in_array($document['cv']['locale'] ?? null, ['id', 'en'], true)
+                ? $document['cv']['locale']
+                : service('request')->getLocale(),
         ]);
     }
 }

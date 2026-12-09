@@ -8,6 +8,10 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::index');
 $routes->get('robots.txt', 'SiteMetadata::robots', ['as' => 'robots']);
 $routes->get('sitemap.xml', 'SiteMetadata::sitemap', ['as' => 'sitemap']);
+$routes->get('manifest.webmanifest', 'SiteMetadata::manifest', ['as' => 'manifest']);
+$routes->get('assets/icon.svg', 'SiteMetadata::icon', ['as' => 'icon']);
+$routes->get('offline', 'SiteMetadata::offline', ['as' => 'offline']);
+$routes->get('healthz', 'SiteMetadata::health', ['as' => 'health']);
 
 $routes->get('login', 'AuthLogin::loginView', ['as' => 'login']);
 $routes->post('login', 'AuthLogin::loginAction');
@@ -27,7 +31,7 @@ $routes->get(
     ['as' => 'verify-magic-link'],
 );
 
-$routes->group('dashboard', ['filter' => 'session'], static function (RouteCollection $routes): void {
+$routes->group('dashboard', ['filter' => ['session', 'session-credential-version']], static function (RouteCollection $routes): void {
     $routes->get('/', 'Dashboard::index', ['as' => 'dashboard']);
     $routes->get('cv/ai', 'Dashboard::aiStart', ['as' => 'cv-ai-start']);
     $routes->post('cv/ai/story', 'Dashboard::aiStory', ['as' => 'cv-ai-story']);

@@ -293,14 +293,8 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
             ];
         }
 
-        $parts = parse_url($this->config->ollamaBaseUrl);
-        if (
-            $parts === false
-            || ! isset($parts['scheme'], $parts['host'])
-            || ! in_array($parts['scheme'], ['http', 'https'], true)
-            || isset($parts['user'], $parts['pass'], $parts['query'], $parts['fragment'])
-            || ! $this->isLocalRuntimeHost((string) $parts['host'])
-        ) {
+        $baseUrl = $this->resolveLocalRuntimeBaseUrl();
+        if ($baseUrl === null) {
             return [
                 'available'       => false,
                 'model_installed' => false,
@@ -310,7 +304,7 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
 
         try {
             $response = $this->http->get(
-                rtrim($this->config->ollamaBaseUrl, '/') . '/api/tags',
+                $baseUrl . '/api/tags',
                 $this->config->healthTimeoutSeconds,
             );
         } catch (HTTPException) {
@@ -480,40 +474,138 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
             throw new CvAiGenerationException('disabled');
         }
 
+        $baseUrl = $this->resolveLocalRuntimeBaseUrl();
+        if ($baseUrl === null) {
+            throw new CvAiGenerationException('disabled');
+        }
+
+        return $baseUrl . '/api/chat';
+    }
+
+    private function resolveLocalRuntimeBaseUrl(): ?string
+    {
         $url = filter_var($this->config->ollamaBaseUrl, FILTER_VALIDATE_URL);
         $parts = is_string($url) ? parse_url($url) : false;
         if (
             $parts === false
             || ! isset($parts['scheme'], $parts['host'])
-            || ! in_array($parts['scheme'], ['http', 'https'], true)
+            || ! in_array(strtolower($parts['scheme']), ['http', 'https'], true)
             || isset($parts['user'])
             || isset($parts['pass'])
             || isset($parts['query'])
             || isset($parts['fragment'])
-            || ! $this->isLocalRuntimeHost((string) $parts['host'])
+            || (isset($parts['path']) && $parts['path'] !== '' && $parts['path'] !== '/')
         ) {
-            throw new CvAiGenerationException('disabled');
+            return null;
         }
 
-        return rtrim($this->config->ollamaBaseUrl, '/') . '/api/chat';
+        $port = $parts['port'] ?? null;
+        if ($port !== null && (! is_int($port) || $port < 1 || $port > 65535)) {
+            return null;
+        }
+
+        $host = strtolower(rtrim((string) $parts['host'], '.'));
+        if (str_starts_with($host, '[') && str_ends_with($host, ']')) {
+            $host = substr($host, 1, -1);
+        }
+        $resolvedHost = $this->resolveLocalRuntimeHost($host);
+        if ($resolvedHost === null) {
+            return null;
+        }
+
+        $authority = str_contains($resolvedHost, ':')
+            ? '[' . $resolvedHost . ']'
+            : $resolvedHost;
+        if ($port !== null) {
+            $authority .= ':' . $port;
+        }
+
+        return strtolower($parts['scheme']) . '://' . $authority;
     }
 
-    private function isLocalRuntimeHost(string $host): bool
+    private function resolveLocalRuntimeHost(string $host): ?string
     {
-        $host = strtolower(rtrim($host, '.'));
-        if (in_array($host, ['localhost', 'host.docker.internal', 'ollama'], true)) {
-            return true;
-        }
-
         if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return filter_var(
-                $host,
-                FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
-            ) === false;
+            return $this->isLocalRuntimeIp($host) ? $host : null;
         }
 
-        return false;
+        if (! in_array($host, ['localhost', 'host.docker.internal', 'ollama'], true)) {
+            return null;
+        }
+
+        $resolved = [];
+        if (function_exists('getaddrinfo')) {
+            $addresses = @getaddrinfo($host);
+            if (is_array($addresses)) {
+                foreach ($addresses as $address) {
+                    $ip = is_array($address)
+                        ? ($address['ip'] ?? $address['address'] ?? null)
+                        : null;
+                    if (! is_string($ip) || ! $this->isLocalRuntimeIp($ip)) {
+                        return null;
+                    }
+                    $resolved[$ip] = $ip;
+                }
+            }
+        } elseif (function_exists('gethostbynamel')) {
+            $addresses = @gethostbynamel($host);
+            if (is_array($addresses)) {
+                foreach ($addresses as $ip) {
+                    if (! is_string($ip) || ! $this->isLocalRuntimeIp($ip)) {
+                        return null;
+                    }
+                    $resolved[$ip] = $ip;
+                }
+            }
+        }
+
+        return $resolved === [] ? null : reset($resolved);
+    }
+
+    private function isLocalRuntimeIp(string $host): bool
+    {
+        if (str_contains($host, ':')) {
+            if (str_starts_with(strtolower($host), '::ffff:')) {
+                return false;
+            }
+            $packed = @inet_pton($host);
+            if ($packed === false) {
+                return false;
+            }
+            if ($host === '::1' || $host === '0:0:0:0:0:0:0:1') {
+                return true;
+            }
+            if ($host === '::' || str_starts_with(strtolower($host), 'fe80:') || str_starts_with(strtolower($host), 'ff')) {
+                return false;
+            }
+            $bytes = unpack('C*', $packed);
+            if (! is_array($bytes)) {
+                return false;
+            }
+
+            return $bytes[1] === 0xfc || $bytes[1] === 0xfd;
+        }
+
+        $long = ip2long($host);
+        if ($long === false) {
+            return false;
+        }
+
+        $isInRange = static function (string $value, string $network, int $prefix): bool {
+            $valueLong = ip2long($value);
+            $networkLong = ip2long($network);
+            if ($valueLong === false || $networkLong === false) {
+                return false;
+            }
+            $mask = $prefix === 0 ? 0 : (~((1 << (32 - $prefix)) - 1)) & 0xffffffff;
+
+            return ((int) sprintf('%u', $valueLong) & $mask) === ((int) sprintf('%u', $networkLong) & $mask);
+        };
+
+        return $isInRange($host, '127.0.0.0', 8)
+            || $isInRange($host, '10.0.0.0', 8)
+            || $isInRange($host, '172.16.0.0', 12)
+            || $isInRange($host, '192.168.0.0', 16);
     }
 
     /**

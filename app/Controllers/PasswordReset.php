@@ -52,8 +52,9 @@ final class PasswordReset extends BaseController
     public function resetRequested(): string
     {
         return view('auth/forgot_password_sent', [
-            'title'                 => lang('Auth.forgotPassword'),
-            'developmentResetUrl'   => session('developmentResetUrl'),
+            'title'                 => lang('Auth.checkYourEmail'),
+            'confirmationType'      => 'password_reset',
+            'developmentActionUrl'  => session()->getFlashdata('developmentResetUrl'),
             'resetRequestCompleted' => true,
         ]);
     }
@@ -116,6 +117,7 @@ final class PasswordReset extends BaseController
         $identityModel->deleteIdentitiesByType($user, self::RESET_IDENTITY_TYPE);
         $identityModel->deleteIdentitiesByType($user, 'magic-link');
 
+        auth()->forget($user);
         auth()->logout();
 
         return redirect()
@@ -142,7 +144,7 @@ final class PasswordReset extends BaseController
         $emailConfig = config(Email::class);
         if (! $emailConfig->isSmtpConfigured()) {
             if (ENVIRONMENT === 'development') {
-                session()->set('developmentResetUrl', $resetUrl);
+                session()->setFlashdata('developmentResetUrl', $resetUrl);
             }
 
             log_message('error', 'Permintaan reset password diterima, tetapi SMTP belum dikonfigurasi.');

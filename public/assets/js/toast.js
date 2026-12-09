@@ -44,7 +44,6 @@
         toast.className = 'motion-toast';
         toast.setAttribute('role', 'status');
         toast.tabIndex = 0;
-        toast.style.setProperty('--toast-duration', `${duration}ms`);
 
         const content = document.createElement('div');
         content.className = 'flex items-start justify-between gap-4 p-4 pr-3 text-sm leading-6 text-ink';
@@ -77,14 +76,14 @@
             window.clearTimeout(timeout);
             activeTimeouts.delete(toast);
             remaining = Math.max(0, remaining - (performance.now() - startedAt));
-            countdown.style.animationPlayState = 'paused';
+            countdown.classList.add('is-paused');
         });
         toast.addEventListener('pointerleave', () => {
             if (toast.classList.contains('is-dismissing')) {
                 return;
             }
             startedAt = performance.now();
-            countdown.style.animationPlayState = 'running';
+            countdown.classList.remove('is-paused');
             timeout = window.setTimeout(() => dismiss(toast), remaining);
             activeTimeouts.set(toast, timeout);
         });

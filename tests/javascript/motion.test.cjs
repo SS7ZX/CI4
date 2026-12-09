@@ -166,13 +166,10 @@ test('reveals elements only after they intersect the viewport', () => {
     assert.deepEqual(result.observer.observed, [result.elements[1]]);
 });
 
-test('assigns stagger indexes to direct children and reveals the group once', () => {
+test('reveals staggered direct-child groups once', () => {
     const result = runMotion({ count: 1, staggerCount: 3 });
 
-    assert.deepEqual(
-        result.staggerChildren.map((child) => child.values.get('--i')),
-        ['0', '1', '2'],
-    );
+    assert.equal(result.elements[0].classList.contains('reveal-stagger'), true);
     result.observer.callback([
         { isIntersecting: true, target: result.elements[0] },
     ], result.observer);

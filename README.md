@@ -214,19 +214,21 @@ Setelah `.env` dan migration siap, buka `/register` untuk membuat akun. Pendafta
 
 ## Pengujian
 
-Jalankan test AI lokal secara terarah:
+Jalankan seluruh suite menggunakan SQLite test. Perintah Composer memuat ekstensi
+SQLite untuk proses test tanpa mengubah `php.ini`:
 
 ```powershell
-php -d extension=php_sqlite3.dll vendor\bin\phpunit --no-coverage --filter CvAi
+composer test
 ```
 
-Jalankan seluruh suite:
+Untuk menjalankan test AI secara terarah:
 
 ```powershell
-php -d extension=php_sqlite3.dll vendor\bin\phpunit --no-coverage
+php -d extension=sqlite3 vendor\bin\phpunit --no-coverage --filter CvAi
 ```
 
-Tes memakai konfigurasi SQLite database pengujian CodeIgniter dan tidak memerlukan kredensial Supabase. Aktifkan ekstensi `sqlite3` untuk menjalankannya.
+Tes tidak memerlukan kredensial Supabase. PHP harus menyediakan ekstensi `sqlite3`;
+ekstensi tersebut dimuat sementara oleh `composer test`.
 
 ## Menambah tema
 

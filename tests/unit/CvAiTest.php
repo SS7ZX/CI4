@@ -17,6 +17,64 @@ use PHPUnit\Framework\TestCase;
  */
 final class CvAiTest extends TestCase
 {
+    public function testGeneratorRejectsNonLocalAndReservedOllamaHosts(): void
+    {
+        foreach ([
+            'http://0.0.0.0:11434',
+            'http://169.254.169.254:11434',
+            'http://255.255.255.255:11434',
+            'http://api.example.test:11434',
+            'http://[::]:11434',
+            'http://127.0.0.1:11434/private',
+            'http://user:password@127.0.0.1:11434',
+        ] as $baseUrl) {
+            $http = $this->createMock(CvAiHttpClientInterface::class);
+            $http->expects($this->never())->method('get');
+
+            $config = new CvAi();
+            $config->enabled = true;
+            $config->ollamaBaseUrl = $baseUrl;
+
+            $this->assertSame([
+                'available'       => false,
+                'model_installed' => false,
+                'reason'          => 'disabled',
+            ], (new OllamaCvAiDraftGenerator($config, $http))->status(), $baseUrl);
+        }
+    }
+
+    public function testGeneratorAllowsLoopbackAndPrivateRuntimeHosts(): void
+    {
+        foreach ([
+            'http://127.0.0.1:11434' => 'http://127.0.0.1:11434/api/tags',
+            'http://192.168.1.25:11434' => 'http://192.168.1.25:11434/api/tags',
+            'http://[::1]:11434' => 'http://[::1]:11434/api/tags',
+            'http://localhost:11434' => 'http://127.0.0.1:11434/api/tags',
+        ] as $baseUrl => $expectedUrl) {
+            $response = $this->createMock(ResponseInterface::class);
+            $response->method('getStatusCode')->willReturn(200);
+            $response->method('getBody')->willReturn(json_encode([
+                'models' => [['name' => 'qwen2.5:3b']],
+            ], JSON_THROW_ON_ERROR));
+
+            $http = $this->createMock(CvAiHttpClientInterface::class);
+            $http->expects($this->once())
+                ->method('get')
+                ->with($expectedUrl, 3)
+                ->willReturn($response);
+
+            $config = new CvAi();
+            $config->enabled = true;
+            $config->ollamaBaseUrl = $baseUrl;
+
+            $this->assertSame([
+                'available'       => true,
+                'model_installed' => true,
+                'reason'          => 'ready',
+            ], (new OllamaCvAiDraftGenerator($config, $http))->status(), $baseUrl);
+        }
+    }
+
     public function testSanitizerRemovesProvidedIdentityAndRecognizableContacts(): void
     {
         $story = 'Dina Pratama, dina@example.test, +62 812 3456 7890 tinggal di Jl. Melati No. 5. Mengelola 3 proyek.';
@@ -35,8 +93,43 @@ final class CvAiTest extends TestCase
         $this->assertStringContainsString('Mengelola 3 proyek.', $sanitized);
     }
 
+    public function testSanitizerRedactsAdditionalSensitiveFormatsBeforeLocalAiProcessing(): void
+    {
+        $story = 'NIK 3174012345678901, rekening 123456789012, nomor 08123456789, '
+            . 'profil linkedin.example.test/in/dina-pratama, '
+            . 'kontak nol delapan satu dua tiga empat lima enam tujuh delapan, alamat Gang Melati No. 8, '
+            . 'RT 03/RW 04 dan Gg. Kenanga No. 2, RT 04 RW 05. Mengelola 3 proyek.';
+
+        $sanitized = (new CvAiSanitizer())->sanitize($story, []);
+
+        foreach ([
+            '3174012345678901',
+            '123456789012',
+            '08123456789',
+            'linkedin.example.test/in/dina-pratama',
+            'nol delapan satu dua tiga empat lima enam tujuh delapan',
+            'Gang Melati No. 8',
+            'RT 03/RW 04',
+            'Gg. Kenanga No. 2',
+            'RT 04 RW 05',
+        ] as $sensitiveValue) {
+            $this->assertStringNotContainsString($sensitiveValue, $sanitized);
+        }
+        $this->assertStringContainsString('Mengelola 3 proyek.', $sanitized);
+    }
+
     public function testGeneratorSendsOnlySanitizedStoryAndMapsStructuredResponse(): void
     {
+        $story = 'Dina Pratama, dina@example.test, +62 812 3456 7890, NIK 3174012345678901, '
+            . 'rekening 123456789012, profil linkedin.example.test/in/dina-pratama, '
+            . 'kontak nol delapan satu dua tiga empat lima enam tujuh delapan. '
+            . 'Mengelola proyek, menyusun laporan berkala, mengatur jadwal kerja, memantau progres, '
+            . 'mendokumentasikan hasil, mengoordinasikan rapat, menyiapkan materi, dan mengarsipkan dokumen.';
+        $sanitizedStory = (new CvAiSanitizer())->sanitize($story, [
+            'full_name' => 'Dina Pratama',
+            'email'     => 'dina@example.test',
+            'phone'     => '+62 812 3456 7890',
+        ]);
         $response = $this->createMock(ResponseInterface::class);
         $response->method('getStatusCode')->willReturn(200);
         $response->method('getBody')->willReturn(json_encode([
@@ -56,15 +149,19 @@ final class CvAiTest extends TestCase
             ->method('post')
             ->with(
                 'http://127.0.0.1:11434/api/chat',
-                $this->callback(static function (array $payload): bool {
+                $this->callback(static function (array $payload) use ($sanitizedStory): bool {
                     $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
 
                     return $payload['model'] === 'qwen2.5:3b'
                         && $payload['stream'] === false
-                        && $payload['messages'][1]['content'] === 'Mengelola proyek, menyusun laporan berkala, mengatur jadwal kerja, memantau progres, mendokumentasikan hasil, mengoordinasikan rapat, menyiapkan materi, dan mengarsipkan dokumen.'
+                        && $payload['messages'][1]['content'] === $sanitizedStory
                         && ! str_contains($encoded, 'Dina Pratama')
                         && ! str_contains($encoded, 'dina@example.test')
-                        && ! str_contains($encoded, '+62 812');
+                        && ! str_contains($encoded, '+62 812')
+                        && ! str_contains($encoded, '3174012345678901')
+                        && ! str_contains($encoded, '123456789012')
+                        && ! str_contains($encoded, 'linkedin.example.test')
+                        && ! str_contains($encoded, 'nol delapan satu dua tiga empat lima enam tujuh delapan');
                 }),
                 90,
             )
@@ -74,7 +171,7 @@ final class CvAiTest extends TestCase
         $config->enabled = true;
         $generator = new OllamaCvAiDraftGenerator($config, $http);
 
-        $draft = $generator->generate('Mengelola proyek, menyusun laporan berkala, mengatur jadwal kerja, memantau progres, mendokumentasikan hasil, mengoordinasikan rapat, menyiapkan materi, dan mengarsipkan dokumen.');
+        $draft = $generator->generate($sanitizedStory);
 
         $this->assertInstanceOf(CvAiDraft::class, $draft);
         $this->assertSame('Analis Data', $draft->headline);
