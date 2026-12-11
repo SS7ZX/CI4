@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV Maker — Visual UML</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CV MAKER · ARSITEKTUR TERLIHAT</p>
+        <h1>Atlas Sistem UML</h1>
+      </div>
+      <nav class="tabs" aria-label="Jenis visual" aria-live="polite">
+        <button type="button" data-view="use-case" class="active">Use Case</button>
+        <button type="button" data-view="architecture">Arsitektur</button>
+        <button type="button" data-view="flow">Alur utama</button>
+        <button type="button" data-view="state">Keadaan</button>
+        <button type="button" data-view="erd">ERD ringkas</button>
+      </nav>
+    </header>
+
+    <section class="canvas" aria-label="Visual UML">
+      <div id="use-case" class="view active">
+        <object class="svg-frame" data="/uml/use-case.svg" type="image/svg+xml" aria-label="Use case CV Maker"></object>
+      </div>
+      <div id="architecture" class="view">
+        <object class="svg-frame" data="/uml/overview.svg" type="image/svg+xml" aria-label="Visual arsitektur CV Maker"></object>
+      </div>
+      <div id="flow" class="view">
+        <object class="svg-frame" data="/uml/sequences.svg" type="image/svg+xml" aria-label="Sequence CV, AI, jobs, dan payment"></object>
+      </div>
+      <div id="state" class="view">
+        <object class="svg-frame" data="/uml/states.svg" type="image/svg+xml" aria-label="State machine CV Maker"></object>
+      </div>
+      <div id="erd" class="view">
+        <object class="svg-frame" data="/erd/overview.svg" type="image/svg+xml" aria-label="ERD overview 30 tabel"></object>
+      </div>
+    </section>
+  </main>
+  <script src="./visual.js"></script>
+</body>
+</html>

@@ -31,6 +31,103 @@
             continue;
         }
 
+        const fileInput = form.querySelector('[data-ai-story-file]');
+        const fileStatus = form.querySelector('[data-ai-file-status]');
+        if (fileInput && fileStatus) {
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files?.[0];
+                if (!file) {
+                    fileStatus.textContent = '';
+                    return;
+                }
+                if (file.size > 2_000_000) {
+                    fileStatus.textContent = fileInput.dataset.fileTooLarge;
+                    fileInput.value = '';
+                    return;
+                }
+                fileStatus.textContent = fileInput.dataset.fileSelected.replace('{0}', file.name);
+            });
+        }
+
+        const speechButton = form.querySelector('[data-ai-speech-start]');
+        const speechStatus = form.querySelector('[data-ai-speech-status]');
+        const SpeechRecognition = typeof window === 'undefined'
+            ? null
+            : (window.SpeechRecognition || window.webkitSpeechRecognition);
+        if (speechButton && speechStatus) {
+            if (!SpeechRecognition) {
+                speechButton.disabled = true;
+                speechStatus.textContent = speechButton.dataset.speechUnsupported;
+            } else {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'id-ID';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                let recognizing = false;
+                let interimText = '';
+                let baseText = source.value;
+
+                const appendFinalText = (text) => {
+                    const clean = text.trim();
+                    if (!clean) return;
+                    source.value = [baseText.trim(), clean].filter(Boolean).join(baseText.trim() ? '\n' : '');
+                    baseText = source.value;
+                    source.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+
+                speechButton.addEventListener('click', () => {
+                    if (recognizing) {
+                        recognition.stop();
+                        return;
+                    }
+                    baseText = source.value.trim();
+                    interimText = '';
+                    try {
+                        recognition.start();
+                    } catch {
+                        speechStatus.textContent = speechButton.dataset.speechError;
+                    }
+                });
+
+                recognition.addEventListener('start', () => {
+                    recognizing = true;
+                    speechButton.textContent = speechButton.dataset.speechStop;
+                    speechButton.setAttribute('aria-pressed', 'true');
+                    speechStatus.textContent = speechButton.dataset.speechListening;
+                });
+                recognition.addEventListener('result', (event) => {
+                    interimText = '';
+                    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                        const transcript = event.results[index][0]?.transcript || '';
+                        if (event.results[index].isFinal) {
+                            appendFinalText(transcript);
+                        } else {
+                            interimText += transcript;
+                        }
+                    }
+                    if (interimText) {
+                        speechStatus.textContent = interimText;
+                    }
+                });
+                recognition.addEventListener('error', (event) => {
+                    recognizing = false;
+                    speechButton.textContent = speechButton.dataset.speechStart;
+                    speechButton.setAttribute('aria-pressed', 'false');
+                    speechStatus.textContent = event.error === 'language-not-supported'
+                        ? speechButton.dataset.speechLanguage
+                        : speechButton.dataset.speechError;
+                });
+                recognition.addEventListener('end', () => {
+                    recognizing = false;
+                    speechButton.textContent = speechButton.dataset.speechStart;
+                    speechButton.setAttribute('aria-pressed', 'false');
+                    if (!speechStatus.textContent || speechStatus.textContent === speechButton.dataset.speechListening) {
+                        speechStatus.textContent = speechButton.dataset.speechStart;
+                    }
+                });
+            }
+        }
+
         const personalValues = [...form.querySelectorAll('input[type="hidden"]')]
             .filter((input) => ['full_name', 'email', 'phone', 'city', 'country'].includes(input.name.toLowerCase()))
             .map((input) => input.value.trim())

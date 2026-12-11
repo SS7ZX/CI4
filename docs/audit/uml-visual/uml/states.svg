@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1250" viewBox="0 0 2000 1250" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — state machine diagrams</title>
+  <desc id="desc">CV lifecycle, payment lifecycle, job match lifecycle, and application status transitions.</desc>
+  <defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#A98B4F"/></marker></defs>
+  <rect width="2000" height="1250" fill="#F4F0E8"/>
+  <text x="70" y="70" font-family="Georgia,serif" font-size="44" fill="#1A1A1A">State Machine Atlas</text>
+
+  <text x="70" y="140" font-family="Consolas,monospace" font-size="20" font-weight="700">01 · CV LIFECYCLE</text>
+  <g font-family="Inter,Arial,sans-serif" font-size="15" text-anchor="middle" fill="#1A1A1A">
+    <rect x="70" y="190" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <text x="160" y="240">DRAFT</text>
+    <rect x="330" y="190" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <text x="420" y="240">EDITING</text>
+    <rect x="590" y="190" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <text x="680" y="240">VALIDATING</text>
+    <rect x="850" y="190" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <text x="940" y="240">PREVIEW</text>
+    <rect x="1110" y="190" width="230" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <text x="1225" y="240">PAYMENT REQUIRED</text>
+    <rect x="1420" y="190" width="210" height="90" rx="45" fill="#E8DFC8" stroke="#A98B4F" stroke-width="3"/>
+    <text x="1525" y="240">APPROVED</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="4" marker-end="url(#arrow)"><line x1="250" y1="235" x2="305" y2="235"/><line x1="510" y1="235" x2="565" y2="235"/><line x1="770" y1="235" x2="825" y2="235"/><line x1="1030" y1="235" x2="1085" y2="235"/><line x1="1340" y1="235" x2="1395" y2="235"/></g>
+  <g font-family="Inter,Arial,sans-serif" font-size="13" fill="#756F63"><text x="268" y="220">create</text><text x="525" y="220">autosave</text><text x="785" y="220">valid save</text><text x="1045" y="220">download</text><text x="1348" y="220">proof + admin</text></g>
+  <rect x="70" y="310" width="1560" height="150" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="92" y="345" font-family="Consolas,monospace" font-size="15" font-weight="700">Alternative and exception states</text>
+  <text x="92" y="382" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">VALIDATING → VALIDATION ERROR → EDITING · invalid payload or field limits</text>
+  <text x="92" y="412" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">EDITING/PREVIEW → SOFT-DELETED · cv.deleted_at set; child records/files/backups not proven erased</text>
+  <text x="92" y="442" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">PAYMENT REQUIRED → PENDING → APPROVED or REJECTED; replacement proof may reopen pending</text>
+
+  <text x="70" y="530" font-family="Consolas,monospace" font-size="20" font-weight="700">02 · PAYMENT STATE</text>
+  <g font-family="Inter,Arial,sans-serif" font-size="15" text-anchor="middle" fill="#1A1A1A">
+    <rect x="70" y="580" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/><text x="160" y="630">NO PAYMENT</text>
+    <rect x="370" y="580" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/><text x="460" y="630">PENDING</text>
+    <rect x="670" y="580" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/><text x="760" y="630">APPROVED</text>
+    <rect x="970" y="580" width="180" height="90" rx="45" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1060" y="630">REJECTED</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="4" marker-end="url(#arrow)"><line x1="250" y1="625" x2="345" y2="625"/><line x1="550" y1="625" x2="645" y2="625"/><line x1="550" y1="625" x2="945" y2="625"/><path d="M1060 580 Q1060 530 460 530 Q460 530 460 580" fill="none"/></g>
+  <text x="660" y="610" font-family="Inter,Arial,sans-serif" font-size="13" fill="#756F63">approve</text>
+  <text x="745" y="610" font-family="Inter,Arial,sans-serif" font-size="13" fill="#756F63">reject</text>
+  <text x="740" y="520" font-family="Inter,Arial,sans-serif" font-size="13" fill="#756F63">replacement proof → pending</text>
+
+  <text x="1230" y="530" font-family="Consolas,monospace" font-size="20" font-weight="700">03 · JOB MATCH</text>
+  <g font-family="Inter,Arial,sans-serif" font-size="15" text-anchor="middle" fill="#1A1A1A">
+    <rect x="1230" y="580" width="150" height="80" rx="40" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1305" y="625">NEW</text>
+    <rect x="1430" y="580" width="150" height="80" rx="40" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1505" y="625">SAVED</text>
+    <rect x="1630" y="580" width="150" height="80" rx="40" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1705" y="625">HIDDEN</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="3" marker-end="url(#arrow)"><line x1="1380" y1="620" x2="1405" y2="620"/><line x1="1580" y1="620" x2="1605" y2="620"/><path d="M1705 660 Q1705 700 1305 700 Q1305 700 1305 660" fill="none"/></g>
+
+  <text x="1230" y="755" font-family="Consolas,monospace" font-size="20" font-weight="700">04 · APPLICATION TRACKER</text>
+  <g font-family="Inter,Arial,sans-serif" font-size="13" text-anchor="middle" fill="#1A1A1A">
+    <rect x="1230" y="805" width="150" height="70" rx="35" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1305" y="845">NOT_APPLIED</text>
+    <rect x="1420" y="805" width="150" height="70" rx="35" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1495" y="845">APPLIED</text>
+    <rect x="1610" y="805" width="150" height="70" rx="35" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1685" y="845">INTERVIEWING</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="3" marker-end="url(#arrow)"><line x1="1380" y1="840" x2="1395" y2="840"/><line x1="1570" y1="840" x2="1585" y2="840"/></g>
+  <g font-family="Inter,Arial,sans-serif" font-size="13" text-anchor="middle" fill="#1A1A1A">
+    <rect x="1230" y="925" width="150" height="70" rx="35" fill="#E8DFC8" stroke="#A98B4F" stroke-width="2"/><text x="1305" y="965">OFFER</text>
+    <rect x="1420" y="925" width="150" height="70" rx="35" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1495" y="965">REJECTED</text>
+    <rect x="1610" y="925" width="150" height="70" rx="35" fill="#FFFEFA" stroke="#1A1A1A"/><text x="1685" y="965">WITHDRAWN</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="3" marker-end="url(#arrow)"><line x1="1685" y1="875" x2="1305" y2="900"/><line x1="1685" y1="875" x2="1495" y2="900"/><line x1="1685" y1="875" x2="1685" y2="900"/></g>
+
+  <rect x="70" y="1080" width="1860" height="100" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+  <text x="92" y="1120" font-family="Consolas,monospace" font-size="16" font-weight="700">EVIDENCE CAVEAT</text>
+  <text x="92" y="1152" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">These are repository-derived logical states. They do not prove deployed lock behavior, real concurrent transitions, or live provider/payment outcomes.</text>
+</svg>

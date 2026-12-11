@@ -6,7 +6,7 @@ namespace App\Libraries\CvAi;
 
 interface CvAiDraftGeneratorInterface
 {
-    public function generate(string $sanitizedStory): CvAiDraft;
+    public function generate(string $sanitizedStory, string $targetRole = ''): CvAiDraft;
 
     /**
      * @param callable(string): void $onPartial

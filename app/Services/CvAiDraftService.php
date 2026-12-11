@@ -31,13 +31,13 @@ final class CvAiDraftService
         return $this->sanitizer->sanitize($story, $personalData);
     }
 
-    public function generate(string $sanitizedStory): CvAiDraft
+    public function generate(string $sanitizedStory, string $targetRole = ''): CvAiDraft
     {
         if (! $this->isEnabled()) {
             throw new CvAiGenerationException('disabled');
         }
 
-        return $this->generator->generate($sanitizedStory);
+        return $this->generator->generate($sanitizedStory, $targetRole);
     }
 
     /**

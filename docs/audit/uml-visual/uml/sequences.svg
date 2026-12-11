@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — detailed sequence flows</title>
+  <desc id="desc">Four detailed right-to-left or left-to-right sequences for CV editing, AI, jobs, and manual payments.</desc>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A98B4F"/></marker></defs>
+  <rect width="2400" height="1500" fill="#F4F0E8"/>
+  <text x="70" y="65" font-family="Georgia,serif" font-size="42" fill="#1A1A1A">Sequence Atlas — Alur Utama</text>
+  <text x="72" y="98" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Each vertical lane is a trust boundary or application component; arrows indicate ordered interaction.</text>
+
+  <g>
+    <text x="70" y="150" font-family="Consolas,monospace" font-size="20" font-weight="700">01 · AUTOSAVE CV</text>
+    <line x1="70" y1="205" x2="70" y2="520" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <line x1="500" y1="205" x2="500" y2="520" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <line x1="930" y1="205" x2="930" y2="520" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <line x1="1360" y1="205" x2="1360" y2="520" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <line x1="1790" y1="205" x2="1790" y2="520" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <g fill="#FFFEFA" stroke="#1A1A1A"><rect x="20" y="170" width="150" height="45" rx="4"/><rect x="425" y="170" width="150" height="45" rx="4"/><rect x="855" y="170" width="150" height="45" rx="4"/><rect x="1285" y="170" width="150" height="45" rx="4"/><rect x="1715" y="170" width="150" height="45" rx="4"/></g>
+    <g font-family="Inter,Arial,sans-serif" font-size="14" text-anchor="middle" fill="#1A1A1A"><text x="95" y="198">Pengguna</text><text x="500" y="198">Route/Filter</text><text x="930" y="198">Controller</text><text x="1360" y="198">CvBuilderService</text><text x="1790" y="198">Database</text></g>
+    <g stroke="#A98B4F" stroke-width="3" marker-end="url(#a)"><line x1="95" y1="245" x2="475" y2="245"/><line x1="500" y1="300" x2="905" y2="300"/><line x1="930" y1="355" x2="1335" y2="355"/><line x1="1360" y1="410" x2="1765" y2="410"/><line x1="1765" y1="465" x2="1375" y2="465"/><line x1="1335" y1="500" x2="945" y2="500"/></g>
+    <g font-family="Consolas,monospace" font-size="13" fill="#1A1A1A"><text x="285" y="238">POST autosave + payload</text><text x="700" y="293">CSRF/session valid</text><text x="1080" y="348">saveStep(user, cv, step)</text><text x="1500" y="403">validate/update collections</text><text x="1500" y="458">saved / validation error</text><text x="1080" y="493">503 partial save only if recompute fails</text></g>
+  </g>
+
+  <g>
+    <text x="70" y="575" font-family="Consolas,monospace" font-size="20" font-weight="700">02 · AI DRAFT WITH CONSENT</text>
+    <g fill="#FFFEFA" stroke="#1A1A1A"><rect x="20" y="605" width="150" height="45" rx="4"/><rect x="380" y="605" width="170" height="45" rx="4"/><rect x="750" y="605" width="170" height="45" rx="4"/><rect x="1120" y="605" width="170" height="45" rx="4"/><rect x="1490" y="605" width="170" height="45" rx="4"/></g>
+    <g font-family="Inter,Arial,sans-serif" font-size="14" text-anchor="middle"><text x="95" y="633">Pengguna</text><text x="465" y="633">Dashboard</text><text x="835" y="633">Sanitizer</text><text x="1205" y="633">AI Service</text><text x="1575" y="633">Ollama</text></g>
+    <line x1="95" y1="650" x2="95" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="465" y1="650" x2="465" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="835" y1="650" x2="835" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="1205" y1="650" x2="1205" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="1575" y1="650" x2="1575" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <g stroke="#A98B4F" stroke-width="3" marker-end="url(#a)"><line x1="95" y1="690" x2="440" y2="690"/><line x1="465" y1="735" x2="810" y2="735"/><line x1="835" y1="780" x2="1180" y2="780"/><line x1="1205" y1="825" x2="1550" y2="825"/><line x1="1550" y1="870" x2="1220" y2="870"/><line x1="1180" y1="915" x2="480" y2="915"/></g>
+    <g font-family="Consolas,monospace" font-size="13"><text x="210" y="683">story + identity</text><text x="600" y="728">sanitizeStory()</text><text x="940" y="773">best-effort patterns</text><text x="1300" y="818">POST local runtime</text><text x="1300" y="863">draft output</text><text x="820" y="908">review; explicit save only</text></g>
+  </g>
+
+  <g>
+    <text x="1770" y="575" font-family="Consolas,monospace" font-size="20" font-weight="700">03 · JOB CONSENT &amp; REFRESH</text>
+    <g fill="#FFFEFA" stroke="#1A1A1A"><rect x="1710" y="605" width="150" height="45" rx="4"/><rect x="1900" y="605" width="150" height="45" rx="4"/><rect x="2090" y="605" width="150" height="45" rx="4"/></g>
+    <g font-family="Inter,Arial,sans-serif" font-size="14" text-anchor="middle"><text x="1785" y="633">Jobs Controller</text><text x="1975" y="633">Job Ingest</text><text x="2165" y="633">Jooble</text></g>
+    <line x1="1785" y1="650" x2="1785" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="1975" y1="650" x2="1975" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="2165" y1="650" x2="2165" y2="930" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <g stroke="#A98B4F" stroke-width="3" marker-end="url(#a)"><line x1="1785" y1="690" x2="1950" y2="690"/><line x1="1975" y1="735" x2="2140" y2="735"/><line x1="2140" y1="780" x2="2000" y2="780"/><line x1="1975" y1="825" x2="1800" y2="825"/></g>
+    <g font-family="Consolas,monospace" font-size="13"><text x="1825" y="683">verify consent + limits</text><text x="1985" y="728">minimized role/skill/location</text><text x="2010" y="773">normalize + score</text><text x="1810" y="818">persist or revoke rollback</text></g>
+  </g>
+
+  <g>
+    <text x="70" y="995" font-family="Consolas,monospace" font-size="20" font-weight="700">04 · MANUAL PAYMENT</text>
+    <g fill="#FFFEFA" stroke="#1A1A1A"><rect x="20" y="1030" width="150" height="45" rx="4"/><rect x="380" y="1030" width="170" height="45" rx="4"/><rect x="750" y="1030" width="170" height="45" rx="4"/><rect x="1120" y="1030" width="170" height="45" rx="4"/><rect x="1490" y="1030" width="170" height="45" rx="4"/></g>
+    <g font-family="Inter,Arial,sans-serif" font-size="14" text-anchor="middle"><text x="95" y="1058">Payer</text><text x="465" y="1058">CvPayments</text><text x="835" y="1058">Payment Service</text><text x="1205" y="1058">Private Files</text><text x="1575" y="1058">Database</text></g>
+    <line x1="95" y1="1075" x2="95" y2="1410" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="465" y1="1075" x2="465" y2="1410" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="835" y1="1075" x2="835" y2="1410" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="1205" y1="1075" x2="1205" y2="1410" stroke="#C9C2B5" stroke-dasharray="6 6"/><line x1="1575" y1="1075" x2="1575" y2="1410" stroke="#C9C2B5" stroke-dasharray="6 6"/>
+    <g stroke="#A98B4F" stroke-width="3" marker-end="url(#a)"><line x1="95" y1="1115" x2="440" y2="1115"/><line x1="465" y1="1160" x2="810" y2="1160"/><line x1="835" y1="1205" x2="1180" y2="1205"/><line x1="1180" y1="1250" x2="1550" y2="1250"/><line x1="1550" y1="1295" x2="850" y2="1295"/><line x1="835" y1="1340" x2="480" y2="1340"/></g>
+    <g font-family="Consolas,monospace" font-size="13"><text x="210" y="1108">submit proof</text><text x="600" y="1153">throttle + owner check</text><text x="940" y="1198">store private image</text><text x="1300" y="1243">pending metadata</text><text x="1100" y="1288">admin approve/reject</text><text x="610" y="1333">approved gate PDF download</text></g>
+  </g>
+</svg>

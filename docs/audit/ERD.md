@@ -1,5 +1,18 @@
 # Entity Relationship Diagram
 
+Untuk paket UML yang mencakup use case, sequence, state, component, deployment, class, activity, dan ERD logis, lihat [UML-COMPREHENSIVE.md](./UML-COMPREHENSIVE.md).
+
+Visual interaktif dengan tab arsitektur, alur utama, lifecycle, dan ERD ringkas tersedia di [folder visual UML](./uml-visual/). State tampilan canvas disimpan sebagai artefak workspace di folder ini.
+
+## Paket visual UML SVG
+
+- [Use case diagram](./uml-visual/uml/use-case.svg)
+- [Arsitektur dan component overview](./uml-visual/uml/overview.svg)
+- [Sequence detail: CV, AI, jobs, payment](./uml-visual/uml/sequences.svg)
+- [State machine: CV, payment, match, aplikasi](./uml-visual/uml/states.svg)
+- [Deployment dan trust boundaries](./uml-visual/uml/deployment.svg)
+- [Key class diagram](./uml-visual/uml/classes.svg)
+
 ## Scope and source of truth
 
 This ERD describes the logical schema created by the current application migrations and the installed CodeIgniter Shield 1.5.0 migration. It is derived from source, not introspected from a live database. No production or staging database was accessed.

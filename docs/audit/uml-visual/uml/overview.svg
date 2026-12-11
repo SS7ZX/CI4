@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1180" viewBox="0 0 2200 1180" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — UML architecture overview</title>
+  <desc id="desc">Detailed overview of actors, application layers, domain areas, storage, providers, and evidence boundaries.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#A98B4F"/>
+    </marker>
+  </defs>
+  <rect width="2200" height="1180" fill="#F4F0E8"/>
+  <text x="70" y="76" font-family="Georgia,serif" font-size="48" fill="#1A1A1A">CV Maker — Atlas UML</text>
+  <text x="72" y="112" font-family="Inter,Arial,sans-serif" font-size="18" fill="#756F63">Repository-grounded architecture and trust boundaries · right-arrow flow</text>
+
+  <rect x="70" y="175" width="240" height="150" rx="12" fill="#FFFEFA" stroke="#1A1A1A" stroke-width="2"/>
+  <circle cx="190" cy="225" r="34" fill="#E8DFC8" stroke="#1A1A1A"/>
+  <text x="190" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#1A1A1A">Pengguna</text>
+  <text x="190" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Browser + sesi</text>
+
+  <line x1="310" y1="250" x2="390" y2="250" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="390" y="150" width="280" height="200" rx="8" fill="#FFFEFA" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="530" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700">PRESENTATION</text>
+  <text x="530" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="15">Views / Alpine / HTMX</text>
+  <line x1="420" y1="255" x2="640" y2="255" stroke="#C9C2B5"/>
+  <text x="530" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">CSRF + private/no-store</text>
+
+  <line x1="670" y1="250" x2="750" y2="250" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="750" y="150" width="300" height="200" rx="8" fill="#E8DFC8" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="900" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700">HTTP APPLICATION</text>
+  <text x="900" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="15">Routes / Filters</text>
+  <text x="900" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="15">Controllers</text>
+  <text x="900" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Session + credential version</text>
+
+  <line x1="1050" y1="250" x2="1130" y2="250" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1130" y="150" width="300" height="200" rx="8" fill="#FFFEFA" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="1280" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700">DOMAIN SERVICES</text>
+  <text x="1280" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="15">CV / AI / Jobs / Payment</text>
+  <text x="1280" y="260" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Validation + throttling</text>
+  <text x="1280" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Owner-scoped operations</text>
+
+  <line x1="1430" y1="250" x2="1510" y2="250" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1510" y="150" width="260" height="200" rx="8" fill="#FFFEFA" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="1640" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700">DATA ACCESS</text>
+  <text x="1640" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="15">Models / Repositories</text>
+  <text x="1640" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="15">Entities / Adapters</text>
+
+  <line x1="1770" y1="250" x2="1850" y2="250" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1850" y="150" width="280" height="200" rx="12" fill="#D7E1DC" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="1990" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700">PERSISTENCE</text>
+  <text x="1990" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="16">PostgreSQL / SQLite</text>
+  <text x="1990" y="260" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">30 logical tables</text>
+  <text x="1990" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">writable/ + sessions</text>
+
+  <text x="70" y="410" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#1A1A1A">DOMAIN MAP</text>
+  <g>
+    <rect x="70" y="440" width="480" height="210" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+    <text x="92" y="478" font-family="Consolas,monospace" font-size="20" font-weight="700">01 · CV BUILDER</text>
+    <text x="92" y="515" font-family="Inter,Arial,sans-serif" font-size="16">CvBuilder / CvBuilderService / CvRenderService</text>
+    <text x="92" y="548" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">8 langkah · 13 tabel · profile dan konten</text>
+    <text x="92" y="581" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Theme · photo · autosave · PDF preview</text>
+    <text x="92" y="614" font-family="Inter,Arial,sans-serif" font-size="15" fill="#A98B4F">Owner check: mandatory for all reads/writes</text>
+
+    <rect x="590" y="440" width="480" height="210" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+    <text x="612" y="478" font-family="Consolas,monospace" font-size="20" font-weight="700">02 · AI DRAFTING</text>
+    <text x="612" y="515" font-family="Inter,Arial,sans-serif" font-size="16">CvAiDraftService / CvAiSanitizer</text>
+    <text x="612" y="548" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Consent · best-effort PII redaction · review</text>
+    <text x="612" y="581" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Ollama local/private host · 5/60s bucket</text>
+    <text x="612" y="614" font-family="Inter,Arial,sans-serif" font-size="15" fill="#A98B4F">No save before explicit user save action</text>
+
+    <rect x="1110" y="440" width="480" height="210" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+    <text x="1132" y="478" font-family="Consolas,monospace" font-size="20" font-weight="700">03 · JOB SEARCH</text>
+    <text x="1132" y="515" font-family="Inter,Arial,sans-serif" font-size="16">Consent · preferences · ingest · match</text>
+    <text x="1132" y="548" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Jooble optional · query minimization</text>
+    <text x="1132" y="581" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">Match, save/hide, application tracker</text>
+    <text x="1132" y="614" font-family="Inter,Arial,sans-serif" font-size="15" fill="#A98B4F">Revocation removes CV matches; started requests cannot be recalled</text>
+
+    <rect x="1630" y="440" width="500" height="210" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+    <text x="1652" y="478" font-family="Consolas,monospace" font-size="20" font-weight="700">04 · MANUAL PAYMENT</text>
+    <text x="1652" y="515" font-family="Inter,Arial,sans-serif" font-size="16">CvPaymentService / payment image storage</text>
+    <text x="1652" y="548" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">QR · proof upload · admin review</text>
+    <text x="1652" y="581" font-family="Inter,Arial,sans-serif" font-size="16" fill="#756F63">One payment row per CV</text>
+    <text x="1652" y="614" font-family="Inter,Arial,sans-serif" font-size="15" fill="#A98B4F">Manual approval; no settlement gateway proved</text>
+  </g>
+
+  <rect x="70" y="710" width="2060" height="330" rx="10" fill="#FFFEFA" stroke="#1A1A1A"/>
+  <text x="100" y="754" font-family="Arial,sans-serif" font-size="22" font-weight="700">SECURITY / EVIDENCE NOTES</text>
+  <line x1="100" y1="774" x2="2100" y2="774" stroke="#C9C2B5"/>
+  <text x="100" y="815" font-family="Consolas,monospace" font-size="16">AUTHORIZATION</text>
+  <text x="100" y="847" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">Shield session + credential-version filter + CSRF + route-level owner/admin checks</text>
+  <text x="100" y="900" font-family="Consolas,monospace" font-size="16">RLS LIMIT</text>
+  <text x="100" y="932" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">RLS enabled for some PostgreSQL tables, but no policies are defined</text>
+  <text x="760" y="815" font-family="Consolas,monospace" font-size="16">SOFT DELETE</text>
+  <text x="760" y="847" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">CV deleted_at is not physical deletion or backup/file erasure proof</text>
+  <text x="760" y="900" font-family="Consolas,monospace" font-size="16">REGULATORY LIMIT</text>
+  <text x="760" y="932" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">No claim of compliance, penetration testing, or production readiness</text>
+  <text x="1420" y="815" font-family="Consolas,monospace" font-size="16">PROVIDER LIMIT</text>
+  <text x="1420" y="847" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">Jooble contract, Ollama retention, SMTP, and live behavior unverified</text>
+  <text x="1420" y="900" font-family="Consolas,monospace" font-size="16">DEPLOYMENT LIMIT</text>
+  <text x="1420" y="932" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">PostgreSQL/Supavisor, TLS, backup, and concurrency remain open validation work</text>
+
+  <text x="70" y="1128" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Evidence: routes, migrations, controllers, services, repositories, threat model, privacy map · 11 Dec 2026 workspace snapshot</text>
+</svg>

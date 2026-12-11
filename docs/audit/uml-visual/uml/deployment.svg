@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1200" viewBox="0 0 2200 1200" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — deployment and trust boundaries</title>
+  <desc id="desc">Browser, application host, database, local AI, external providers, storage, and evidence caveats.</desc>
+  <defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#A98B4F"/></marker></defs>
+  <rect width="2200" height="1200" fill="#F4F0E8"/>
+  <text x="70" y="70" font-family="Georgia,serif" font-size="44" fill="#1A1A1A">Deployment &amp; Trust Boundaries</text>
+
+  <rect x="70" y="140" width="330" height="820" rx="12" fill="#FFFEFA" stroke="#1A1A1A"/>
+  <text x="235" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700">UNTRUSTED BROWSER</text>
+  <rect x="115" y="230" width="240" height="120" rx="8" fill="#E8DFC8" stroke="#C9C2B5"/><text x="235" y="270" text-anchor="middle" font-family="Consolas,monospace" font-size="16">Authenticated User</text><text x="235" y="310" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Session cookie</text>
+  <rect x="115" y="390" width="240" height="120" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="235" y="430" text-anchor="middle" font-family="Consolas,monospace" font-size="16">Unauthenticated Client</text><text x="235" y="470" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Public/auth routes</text>
+  <rect x="115" y="550" width="240" height="120" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="235" y="590" text-anchor="middle" font-family="Consolas,monospace" font-size="16">Payment Admin</text><text x="235" y="630" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Admin email guard</text>
+
+  <line x1="400" y1="290" x2="520" y2="290" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="400" y1="450" x2="520" y2="450" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="400" y1="610" x2="520" y2="610" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="520" y="140" width="630" height="820" rx="12" fill="#FFFEFA" stroke="#1A1A1A"/>
+  <text x="835" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700">APPLICATION HOST</text>
+  <text x="835" y="215" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Deployment, TLS, proxy, and file isolation are unverified</text>
+  <rect x="575" y="260" width="520" height="130" rx="8" fill="#E8DFC8" stroke="#C9C2B5"/>
+  <text x="835" y="300" text-anchor="middle" font-family="Consolas,monospace" font-size="18">CodeIgniter 4 / PHP 8.2+</text>
+  <text x="835" y="338" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Routes · CSRF · Shield · filters · views</text>
+  <rect x="575" y="430" width="245" height="150" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="697" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="16">Cv / AI / Jobs</text><text x="697" y="510" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Domain services</text>
+  <rect x="850" y="430" width="245" height="150" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="972" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="16">PDF / Upload</text><text x="972" y="510" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Dompdf + writable</text>
+  <rect x="575" y="620" width="520" height="230" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="835" y="660" text-anchor="middle" font-family="Consolas,monospace" font-size="16">CONTROLS VERIFIED LOCALLY</text>
+  <text x="835" y="700" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14">Owner-scoped service reads/writes</text>
+  <text x="835" y="735" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14">Global CSRF; private/no-store dashboard</text>
+  <text x="835" y="770" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14">Per-user AI bucket; route throttles</text>
+  <text x="835" y="805" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14">PDF remote active content disabled</text>
+
+  <line x1="1150" y1="360" x2="1270" y2="360" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1270" y="140" width="380" height="820" rx="12" fill="#D7E1DC" stroke="#1A1A1A"/>
+  <text x="1460" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700">DATA &amp; STORAGE</text>
+  <rect x="1320" y="260" width="280" height="180" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="1460" y="305" text-anchor="middle" font-family="Consolas,monospace" font-size="18">PostgreSQL / SQLite</text>
+  <text x="1460" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">30 logical tables</text>
+  <text x="1460" y="380" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">RLS enabled, no policies</text>
+  <rect x="1320" y="480" width="280" height="180" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="1460" y="525" text-anchor="middle" font-family="Consolas,monospace" font-size="18">Writable Filesystem</text>
+  <text x="1460" y="565" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">photos · payment proofs</text>
+  <text x="1460" y="600" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">sessions · cache · PDF</text>
+  <rect x="1320" y="700" width="280" height="180" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="1460" y="745" text-anchor="middle" font-family="Consolas,monospace" font-size="18">Backup / Retention</text>
+  <text x="1460" y="785" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Not verified</text>
+  <text x="1460" y="820" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Logs · SMTP · provider</text>
+
+  <line x1="1650" y1="360" x2="1770" y2="360" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1650" y1="560" x2="1770" y2="560" stroke="#1A1A1A" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1770" y="140" width="360" height="820" rx="12" fill="#FFFEFA" stroke="#1A1A1A"/>
+  <text x="1950" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700">OPTIONAL PROVIDERS</text>
+  <rect x="1820" y="260" width="260" height="160" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="1950" y="305" text-anchor="middle" font-family="Consolas,monospace" font-size="18">Ollama</text><text x="1950" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Local/private host</text><text x="1950" y="380" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Retention unverified</text>
+  <rect x="1820" y="460" width="260" height="160" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="1950" y="505" text-anchor="middle" font-family="Consolas,monospace" font-size="18">Jooble</text><text x="1950" y="545" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Consented search terms</text><text x="1950" y="580" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Contract unverified</text>
+  <rect x="1820" y="660" width="260" height="160" rx="8" fill="#FFFEFA" stroke="#C9C2B5"/><text x="1950" y="705" text-anchor="middle" font-family="Consolas,monospace" font-size="18">SMTP</text><text x="1950" y="745" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Reset/payment email</text><text x="1950" y="780" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#756F63">Delivery unverified</text>
+
+  <rect x="70" y="1010" width="2060" height="120" rx="8" fill="#FFFEFA" stroke="#A98B4F" stroke-width="2"/>
+  <text x="92" y="1050" font-family="Consolas,monospace" font-size="16" font-weight="700">OPEN VALIDATION</text>
+  <text x="92" y="1088" font-family="Inter,Arial,sans-serif" font-size="15" fill="#756F63">Live PostgreSQL/Supavisor · DDL/migration/rollback · real browser CSRF/BFCache · concurrent payment/job transactions · production proxy/TLS/cookie/CDN · backups/restores · provider terms and retention · penetration test.</text>
+</svg>

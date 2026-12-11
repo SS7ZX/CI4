@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "cv-maker-uml-visual",
+      "displayName": "CV Maker UML Visual",
+      "description": "Visual UML and architecture map for CV Maker.",
+      "actions": [
+        {
+          "name": "set_view",
+          "description": "Switch the visual between architecture, flow, state, and ERD.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "view": {
+                "type": "string",
+                "enum": ["use-case", "architecture", "flow", "state", "erd"]
+              }
+            },
+            "required": ["view"]
+          }
+        }
+      ]
+    }
+  ]
+}

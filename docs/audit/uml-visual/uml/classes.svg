@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1300" viewBox="0 0 2200 1300" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — key class diagram</title>
+  <desc id="desc">Key controllers, services, libraries, repositories, entities, and interfaces in the application.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A98B4F"/></marker></defs>
+  <rect width="2200" height="1300" fill="#F4F0E8"/>
+  <text x="70" y="70" font-family="Georgia,serif" font-size="44" fill="#1A1A1A">Key Class Diagram</text>
+
+  <g font-family="Inter,Arial,sans-serif" font-size="14" fill="#1A1A1A">
+    <rect x="70" y="130" width="470" height="260" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="70" y="130" width="470" height="48" fill="#E8DFC8"/>
+    <text x="305" y="160" text-anchor="middle" font-size="18" font-weight="700">CvBuilderController</text>
+    <line x1="70" y1="178" x2="540" y2="178" stroke="#C9C2B5"/>
+    <text x="92" y="210" font-family="Consolas,monospace">+ edit(cvId, step)</text><text x="92" y="242" font-family="Consolas,monospace">+ autosave(cvId, step)</text><text x="92" y="274" font-family="Consolas,monospace">+ uploadPhoto(cvId)</text><text x="92" y="306" font-family="Consolas,monospace">+ photo(cvId)</text><text x="92" y="338" font-family="Consolas,monospace">+ delete(cvId)</text>
+
+    <rect x="650" y="130" width="470" height="260" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="650" y="130" width="470" height="48" fill="#E8DFC8"/>
+    <text x="885" y="160" text-anchor="middle" font-size="18" font-weight="700">CvBuilderService</text>
+    <line x1="650" y1="178" x2="1120" y2="178" stroke="#C9C2B5"/>
+    <text x="672" y="210" font-family="Consolas,monospace">+ load(userId, cvId)</text><text x="672" y="242" font-family="Consolas,monospace">+ findOwned(userId, cvId)</text><text x="672" y="274" font-family="Consolas,monospace">+ saveStep(...)</text><text x="672" y="306" font-family="Consolas,monospace">+ updatePhotoPath(...)</text><text x="672" y="338" fill="#756F63">Owner scope / validation</text>
+
+    <rect x="1230" y="130" width="390" height="260" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1230" y="130" width="390" height="48" fill="#E8DFC8"/>
+    <text x="1425" y="160" text-anchor="middle" font-size="18" font-weight="700">CvRenderService</text>
+    <line x1="1230" y1="178" x2="1620" y2="178" stroke="#C9C2B5"/>
+    <text x="1252" y="210" font-family="Consolas,monospace">+ renderHtml(...)</text><text x="1252" y="242" font-family="Consolas,monospace">+ buildDocument(...)</text><text x="1252" y="274" font-family="Consolas,monospace">+ renderDocumentHtml(...)</text><text x="1252" y="306" fill="#756F63">Theme / paper / sections</text>
+
+    <rect x="1730" y="130" width="400" height="260" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1730" y="130" width="400" height="48" fill="#D7E1DC"/>
+    <text x="1930" y="160" text-anchor="middle" font-size="18" font-weight="700">CvEntity</text>
+    <line x1="1730" y1="178" x2="2130" y2="178" stroke="#C9C2B5"/>
+    <text x="1752" y="210" font-family="Consolas,monospace">+ id / user_id</text><text x="1752" y="242" font-family="Consolas,monospace">+ title / theme_key</text><text x="1752" y="274" font-family="Consolas,monospace">+ paper_size / deleted_at</text><text x="1752" y="306" fill="#756F63">CV aggregate root</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="4" marker-end="url(#arrow)"><line x1="540" y1="260" x2="625" y2="260"/><line x1="1120" y1="260" x2="1705" y2="260"/><line x1="1620" y1="260" x2="1705" y2="260"/></g>
+
+  <g font-family="Inter,Arial,sans-serif" font-size="14" fill="#1A1A1A">
+    <rect x="70" y="510" width="470" height="280" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="70" y="510" width="470" height="48" fill="#E8DFC8"/>
+    <text x="305" y="540" text-anchor="middle" font-size="18" font-weight="700">CvAiDraftService</text>
+    <line x1="70" y1="558" x2="540" y2="558" stroke="#C9C2B5"/>
+    <text x="92" y="590" font-family="Consolas,monospace">+ isEnabled()</text><text x="92" y="622" font-family="Consolas,monospace">+ sanitizeStory(...)</text><text x="92" y="654" font-family="Consolas,monospace">+ generate(...)</text><text x="92" y="686" font-family="Consolas,monospace">+ refine(...)</text><text x="92" y="718" fill="#756F63">Consent + host validation + throttle</text>
+
+    <rect x="650" y="510" width="470" height="280" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="650" y="510" width="470" height="48" fill="#E8DFC8"/>
+    <text x="885" y="540" text-anchor="middle" font-size="18" font-weight="700">CvAiDraftGeneratorInterface</text>
+    <line x1="650" y1="558" x2="1120" y2="558" stroke="#C9C2B5"/>
+    <text x="672" y="590" font-family="Consolas,monospace">«interface»</text><text x="672" y="622" font-family="Consolas,monospace">+ status()</text><text x="672" y="654" font-family="Consolas,monospace">+ generate(input)</text><text x="672" y="686" fill="#756F63">Implementation: Ollama adapter</text>
+
+    <rect x="1230" y="510" width="390" height="280" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1230" y="510" width="390" height="48" fill="#D7E1DC"/>
+    <text x="1425" y="540" text-anchor="middle" font-size="18" font-weight="700">CvAiSanitizer</text>
+    <line x1="1230" y1="558" x2="1620" y2="558" stroke="#C9C2B5"/>
+    <text x="1252" y="590" font-family="Consolas,monospace">+ redactIdentity()</text><text x="1252" y="622" font-family="Consolas,monospace">+ validateOutput()</text><text x="1252" y="654" fill="#756F63">Best-effort, no guarantee</text>
+
+    <rect x="1730" y="510" width="400" height="280" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1730" y="510" width="400" height="48" fill="#D7E1DC"/>
+    <text x="1930" y="540" text-anchor="middle" font-size="18" font-weight="700">OllamaCvAiDraftGenerator</text>
+    <line x1="1730" y1="558" x2="2130" y2="558" stroke="#C9C2B5"/>
+    <text x="1752" y="590" font-family="Consolas,monospace">+ status()</text><text x="1752" y="622" font-family="Consolas,monospace">+ generate(input)</text><text x="1752" y="654" fill="#756F63">Host validate + redirect off</text><text x="1752" y="686" fill="#756F63">Runtime/log retention unverified</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="4" marker-end="url(#arrow)"><line x1="540" y1="650" x2="625" y2="650"/><line x1="1120" y1="650" x2="1205" y2="650"/><line x1="1620" y1="650" x2="1705" y2="650"/></g>
+
+  <g font-family="Inter,Arial,sans-serif" font-size="14" fill="#1A1A1A">
+    <rect x="70" y="900" width="470" height="300" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="70" y="900" width="470" height="48" fill="#D7E1DC"/>
+    <text x="305" y="930" text-anchor="middle" font-size="18" font-weight="700">JobPreferenceService</text>
+    <line x1="70" y1="948" x2="540" y2="948" stroke="#C9C2B5"/>
+    <text x="92" y="980" font-family="Consolas,monospace">+ workflow(...)</text><text x="92" y="1012" font-family="Consolas,monospace">+ grant/revokeConsent(...)</text><text x="92" y="1044" font-family="Consolas,monospace">+ savePreferences(...)</text><text x="92" y="1076" fill="#756F63">Consent is an external boundary gate</text>
+
+    <rect x="650" y="900" width="470" height="300" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="650" y="900" width="470" height="48" fill="#D7E1DC"/>
+    <text x="885" y="930" text-anchor="middle" font-size="18" font-weight="700">JobIngestService</text>
+    <line x1="650" y1="948" x2="1120" y2="948" stroke="#C9C2B5"/>
+    <text x="672" y="980" font-family="Consolas,monospace">+ refresh(...)</text><text x="672" y="1012" fill="#756F63">Provider → normalize → dedupe</text><text x="672" y="1044" fill="#756F63">Score → repository transaction</text>
+
+    <rect x="1230" y="900" width="390" height="300" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1230" y="900" width="390" height="48" fill="#D7E1DC"/>
+    <text x="1425" y="930" text-anchor="middle" font-size="18" font-weight="700">JobSearchRepository</text>
+    <line x1="1230" y1="948" x2="1620" y2="948" stroke="#C9C2B5"/>
+    <text x="1252" y="980" font-family="Consolas,monospace">+ matchesForCv(...)</text><text x="1252" y="1012" font-family="Consolas,monospace">+ trackedApplications(...)</text><text x="1252" y="1044" fill="#756F63">CV-owner scoped</text>
+
+    <rect x="1730" y="900" width="400" height="300" rx="8" fill="#FFFEFA" stroke="#1A1A1A"/>
+    <rect x="1730" y="900" width="400" height="48" fill="#E8D8CF"/>
+    <text x="1930" y="930" text-anchor="middle" font-size="18" font-weight="700">CvPaymentService</text>
+    <line x1="1730" y1="948" x2="2130" y2="948" stroke="#C9C2B5"/>
+    <text x="1752" y="980" font-family="Consolas,monospace">+ submitProof(...)</text><text x="1752" y="1012" font-family="Consolas,monospace">+ findForOwner(...)</text><text x="1752" y="1044" font-family="Consolas,monospace">+ review(...)</text><text x="1752" y="1076" fill="#756F63">Manual, no gateway settlement</text>
+  </g>
+  <g stroke="#A98B4F" stroke-width="4" marker-end="url(#arrow)"><line x1="540" y1="1050" x2="625" y2="1050"/><line x1="1120" y1="1050" x2="1205" y2="1050"/><line x1="1620" y1="1050" x2="1705" y2="1050"/></g>
+</svg>

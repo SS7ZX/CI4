@@ -15,6 +15,7 @@
         <form
             action="<?= esc(same_origin_url((string) url_to('cv-ai-consent'))) ?>"
             method="post"
+            enctype="multipart/form-data"
             class="mt-5 grid gap-4"
             data-ai-wizard
             data-ai-direction="forward"
@@ -34,6 +35,43 @@
                 </p>
                 <p class="sr-only" aria-live="polite" aria-atomic="true" data-ai-character-live></p>
             </div>
+            <section class="border border-line bg-canvas p-4" aria-labelledby="ai-story-input-title">
+                <h2 class="text-sm font-semibold text-ink" id="ai-story-input-title"><?= esc(lang('Dashboard.ai_input_sources_title')) ?></h2>
+                <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium" for="ai-story-file"><?= esc(lang('Dashboard.ai_file_label')) ?></label>
+                        <input
+                            class="block w-full rounded-md border border-line bg-paper text-sm file:mr-3 file:min-h-11 file:border-0 file:bg-accent-700 file:px-4 file:text-sm file:font-semibold file:text-white"
+                            id="ai-story-file"
+                            name="story_file"
+                            type="file"
+                            accept=".txt,.md,.markdown,.csv,.json,.rtf,.docx,text/plain,text/markdown,text/csv,application/json,application/rtf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            data-ai-story-file
+                            data-file-too-large="<?= esc(lang('Dashboard.ai_file_too_large_client'), 'attr') ?>"
+                            data-file-selected="<?= esc(lang('Dashboard.ai_file_selected'), 'attr') ?>"
+                            data-file-empty="<?= esc(lang('Dashboard.ai_file_empty'), 'attr') ?>"
+                            data-file-invalid="<?= esc(lang('Dashboard.ai_file_invalid'), 'attr') ?>"
+                        >
+                        <p class="mt-2 text-xs leading-5 text-muted"><?= esc(lang('Dashboard.ai_file_help')) ?></p>
+                        <p class="mt-2 text-xs leading-5 text-muted" role="status" aria-live="polite" data-ai-file-status></p>
+                    </div>
+                    <div>
+                        <p class="mb-1 block text-sm font-medium"><?= esc(lang('Dashboard.ai_speech_label')) ?></p>
+                        <button
+                            class="inline-flex min-h-11 items-center justify-center rounded-md border border-line bg-paper px-4 text-sm font-semibold text-ink hover:border-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
+                            type="button"
+                            data-ai-speech-start
+                            data-speech-start="<?= esc(lang('Dashboard.ai_speech_start'), 'attr') ?>"
+                            data-speech-stop="<?= esc(lang('Dashboard.ai_speech_stop'), 'attr') ?>"
+                            data-speech-listening="<?= esc(lang('Dashboard.ai_speech_listening'), 'attr') ?>"
+                            data-speech-unsupported="<?= esc(lang('Dashboard.ai_speech_unsupported'), 'attr') ?>"
+                            data-speech-error="<?= esc(lang('Dashboard.ai_speech_error'), 'attr') ?>"
+                            data-speech-language="<?= esc(lang('Dashboard.ai_speech_language'), 'attr') ?>"
+                        ><?= esc(lang('Dashboard.ai_speech_start')) ?></button>
+                        <p class="mt-2 text-xs leading-5 text-muted" role="status" aria-live="polite" data-ai-speech-status><?= esc(lang('Dashboard.ai_speech_help')) ?></p>
+                    </div>
+                </div>
+            </section>
             <section
                 class="border border-line bg-canvas p-4"
                 aria-labelledby="ai-scan-title"

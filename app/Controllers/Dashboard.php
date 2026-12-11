@@ -11,6 +11,8 @@ use App\Services\CvService;
 use App\Services\CvPaymentService;
 use App\Services\CvValidationException;
 use App\Services\ThemeRegistry;
+use App\Services\CvAiStoryFileExtractor;
+use App\Services\CvAiStoryFileException;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -77,6 +79,15 @@ final class Dashboard extends BaseController
     {
         $profile = $this->cvAiProfileInput($this->request->getPost());
         $story = $this->postText($this->request->getPost(), 'story');
+        $file = $this->request->getFile('story_file');
+        if ($file !== null && $file->getName() !== '') {
+            try {
+                $fileStory = (new CvAiStoryFileExtractor())->extract($file);
+                $story = trim($story . ($story === '' ? '' : "\n\n") . $fileStory);
+            } catch (CvAiStoryFileException $exception) {
+                return $this->aiStoryView($profile, $story, [$exception->getMessage()]);
+            }
+        }
         if (! $this->validateData([...$profile, 'story' => $story], [
             'full_name'   => 'required|max_length[160]',
             'target_role' => 'required|max_length[160]',
@@ -333,7 +344,7 @@ final class Dashboard extends BaseController
         }
 
         try {
-            $generated = $aiService->generate($story);
+            $generated = $aiService->generate($story, $targetRole);
         } catch (CvAiGenerationException $exception) {
             return view('dashboard/ai-confirm', [
                 'title'    => lang('Dashboard.ai_confirm_title'),

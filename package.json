@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "npm run build:css && npm run build:js",
+    "uml:generate": "node scripts/generate-uml-use-case.cjs",
     "check": "npm run build && node --test tests/javascript/*.test.cjs",
     "build:css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css && tailwindcss -i resources/css/cv-ats-classic.css -o public/assets/css/cv-ats-classic.css && node scripts/copy-preview-motion.cjs",
     "build:js": "node scripts/copy-alpine.cjs && node scripts/copy-builder.cjs && node scripts/copy-motion.cjs && node scripts/copy-foundation.cjs && node scripts/copy-cv-ai-stream.cjs && node scripts/copy-htmx.cjs && node scripts/copy-pwa.cjs && node scripts/copy-cv-fonts.cjs && node scripts/copy-ui-fonts.cjs",

@@ -91,7 +91,7 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
     ) {
     }
 
-    public function generate(string $sanitizedStory): CvAiDraft
+    public function generate(string $sanitizedStory, string $targetRole = ''): CvAiDraft
     {
         if (! $this->config->enabled || trim($this->config->model) === '') {
             throw new CvAiGenerationException('disabled');
@@ -101,13 +101,20 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
             throw new CvAiGenerationException('input_too_long');
         }
 
+        $storyPayload = trim($targetRole) === ''
+            ? $sanitizedStory
+            : json_encode([
+                'target_pekerjaan' => trim($targetRole),
+                'cerita_pengalaman' => $sanitizedStory,
+            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+
         $data = $this->requestStructuredResponse(
-            'Susun draf CV berbahasa Indonesia profesional yang hanya menggunakan fakta tertulis pada cerita. Jangan mengarang, menerjemahkan bebas, membuat tanggal, jabatan, institusi, angka, pencapaian, atau keahlian yang tidak ada. Tolak kata acak, teks lorem ipsum, placeholder, dan duplikat. Ringkasan harus terdiri dari 2 atau 3 kalimat, sekitar 35 sampai 60 kata, spesifik, dan berbasis fakta. Fokus pada bidang atau peran, keahlian yang disebut, dan hasil konkret yang benar-benar tertulis. Jangan memakai klaim umum, kata promosi, tingkat senioritas, atau angka yang tidak ada di cerita. Gunakan istilah penting yang memang muncul di cerita. Jika fakta cerita tidak cukup untuk membuat ringkasan yang jelas dan cukup lengkap, isi summary dengan string kosong. Untuk pengalaman dan pendidikan gunakan frasa singkat berbasis fakta. Gunakan daftar kosong jika fakta tidak tersedia. Jangan mengulang identitas, email, nomor telepon, atau alamat. Keluarkan hanya JSON sesuai skema.',
-            $sanitizedStory,
+            'Susun draf CV berbahasa Indonesia dalam format ATS yang profesional, ringkas, konsisten, dan hanya memakai fakta tertulis pada cerita. Buat headline tepat dari target pekerjaan atau jabatan yang diberikan, jangan mengarang jabatan. Buat summary profesional 2 kalimat, sekitar 35 sampai 60 kata, berbasis tugas, keahlian, dan hasil yang benar-benar tertulis. Gunakan pengalaman sebagai butir tindakan singkat berawalan kata kerja, bukan kalimat naratif panjang atau daftar yang berulang. Jangan menulis klaim promosi, senioritas, angka, pencapaian, pendidikan, sertifikasi, atau keahlian yang tidak ada pada cerita. Education hanya diisi jika institusi, jurusan, jenjang, atau pendidikan disebut. Skills hanya berisi istilah teknis atau kompetensi yang benar-benar muncul pada cerita. Kembalikan headline, summary, experience, education, dan skills dengan fakta yang dapat ditelusuri. Jangan mengulang nama, email, nomor telepon, alamat, atau identitas. Keluarkan hanya JSON sesuai skema.',
+            $storyPayload,
             self::OUTPUT_SCHEMA,
         );
 
-        return $this->createDraft($data, $sanitizedStory);
+        return $this->createDraft($data, $sanitizedStory, $targetRole);
     }
 
     public function generateStream(string $sanitizedStory, string $targetRole, callable $onPartial): CvAiDraft
@@ -178,7 +185,7 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
                     'messages' => [
                         [
                             'role' => 'system',
-                            'content' => 'Susun draf CV berbahasa Indonesia profesional yang hanya menggunakan fakta dari cerita. Target pekerjaan hanya panduan untuk memilih fokus, bukan fakta pengalaman. Jangan mengarang tanggal, jabatan, institusi, angka, pencapaian, atau keahlian. Ringkasan harus 2 atau 3 kalimat, sekitar 35 sampai 60 kata, spesifik, dan berbasis fakta. Jika fakta tidak cukup, isi summary dengan string kosong. Gunakan daftar kosong jika fakta tidak tersedia. Keluarkan hanya JSON sesuai skema.',
+                            'content' => 'Susun draf CV berbahasa Indonesia dengan format ATS yang profesional. Headline harus memakai target pekerjaan yang diberikan, bukan jabatan atau senioritas yang dikarang. Summary harus 2 kalimat, sekitar 35 sampai 60 kata, hanya berisi tugas, keahlian, dan fakta cerita. Experience harus berupa butir tindakan ringkas berawalan kata kerja; Education hanya jika pendidikan disebut; Skills hanya keahlian yang disebut. Jangan mengarang angka, pencapaian, tanggal, institusi, sertifikasi, atau identitas. Keluarkan hanya JSON sesuai skema.',
                         ],
                         ['role' => 'user', 'content' => $userPrompt],
                     ],
@@ -232,7 +239,7 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
             throw new CvAiGenerationException('invalid_response');
         }
 
-        return $this->createDraft($data, $groundingStory);
+        return $this->createDraft($data, $groundingStory, $targetRole);
     }
 
     /**
@@ -447,22 +454,52 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
     /**
      * @param array<string, mixed> $data
      */
-    private function createDraft(array $data, string $groundingStory): CvAiDraft
+    private function createDraft(array $data, string $groundingStory, string $targetRole = ''): CvAiDraft
     {
-        $experience = implode("\n", $this->boundedGroundedList($data, 'experience', $groundingStory, 1000, 3000));
-        $education = implode("\n", $this->boundedGroundedList($data, 'education', $groundingStory, 1000, 3000));
-        $skills = implode(', ', $this->boundedGroundedList($data, 'skills', $groundingStory, 120, 3000));
+        $experienceItems = $this->boundedGroundedList($data, 'experience', $groundingStory, 1000, 3000);
+        if ($experienceItems === []) {
+            $experienceItems = $this->fallbackExperience($groundingStory);
+        }
+
+        $educationItems = $this->boundedGroundedList($data, 'education', $groundingStory, 1000, 3000);
+        if ($educationItems === []) {
+            $educationItems = $this->fallbackEducation($groundingStory);
+        }
+
+        $skillItems = $this->boundedGroundedList($data, 'skills', $groundingStory, 120, 3000);
+        if ($skillItems === []) {
+            $skillItems = $this->fallbackSkills($groundingStory);
+        } else {
+            $skillItems = array_values(array_unique([
+                ...$skillItems,
+                ...$this->fallbackSkills($groundingStory),
+            ]));
+        }
+        $skillItems = array_slice($skillItems, 0, 12);
+
+        $experience = implode("\n", $experienceItems);
+        $education = implode("\n", $educationItems);
+        $skills = implode(', ', $skillItems);
         if (mb_strlen($experience) > 3000 || mb_strlen($education) > 3000 || mb_strlen($skills) > 3000) {
             throw new CvAiGenerationException('invalid_response');
         }
 
-        $headline = $this->boundedString($data, 'headline', 160);
-        if (! $this->looksLikeProfessionalText($headline, true)) {
-            throw new CvAiGenerationException('invalid_response');
+        $headline = trim($targetRole);
+        if ($headline === '' || mb_strlen($headline) > 160) {
+            $headline = $this->boundedString($data, 'headline', 160);
         }
+        if (! $this->looksLikeProfessionalText($headline, true)) {
+            $headline = $this->fallbackHeadline($groundingStory, $skillItems);
+        }
+
         $summary = $this->summaryString($data);
         if (! $this->isGroundedSummary($summary, $groundingStory)) {
-            $summary = '';
+            $summary = $this->fallbackSummary(
+                $headline,
+                $groundingStory,
+                $experienceItems,
+                $skillItems,
+            );
         }
 
         return new CvAiDraft($headline, $summary, $experience, $education, $skills);
@@ -606,6 +643,166 @@ final class OllamaCvAiDraftGenerator implements CvAiDraftGeneratorInterface
             || $isInRange($host, '10.0.0.0', 8)
             || $isInRange($host, '172.16.0.0', 12)
             || $isInRange($host, '192.168.0.0', 16);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return list<string>
+     */
+    private function fallbackExperience(string $story): array
+    {
+        $sentences = $this->storyFacts($story);
+        $items = [];
+
+        foreach ($sentences as $sentence) {
+            $sentence = preg_replace('/^(?:saya|kami|dia)\s+(?:telah\s+|sedang\s+|berhasil\s+)?/iu', '', $sentence) ?? $sentence;
+            $sentence = preg_replace('/^(?:memiliki|berpengalaman(?:\s+dalam)?|bertanggung jawab(?:\s+atas)?)\s+/iu', '', $sentence) ?? $sentence;
+            $sentence = trim(preg_replace('/[;,.]+$/u', '', $sentence) ?? $sentence);
+            if ($sentence === '' || mb_strlen($sentence) < 4) {
+                continue;
+            }
+            $sentence = mb_strtoupper(mb_substr($sentence, 0, 1, 'UTF-8'), 'UTF-8')
+                . mb_substr($sentence, 1, null, 'UTF-8');
+            $items[] = mb_substr($sentence, 0, 240, 'UTF-8');
+            if (count($items) >= 8) {
+                break;
+            }
+        }
+
+        return array_values(array_unique($items));
+    }
+
+    private function fallbackEducation(string $story): array
+    {
+        $items = [];
+        foreach ($this->storyFacts($story) as $sentence) {
+            if (preg_match('/\b(?:pendidikan|universitas|institut|sekolah|politeknik|universitas|jurusan|S1|S2|S3|D1|D2|D3|diploma|sarjana|magister)\b/iu', $sentence) === 1) {
+                $items[] = mb_substr(trim($sentence), 0, 240, 'UTF-8');
+            }
+            if (count($items) >= 6) {
+                break;
+            }
+        }
+
+        return array_values(array_unique($items));
+    }
+
+    private function fallbackSkills(string $story): array
+    {
+        $catalog = [
+            'Microsoft Excel' => '/\b(?:excel|spreadsheet|lembar kerja)\b/iu',
+            'Microsoft Word' => '/\b(?:microsoft word|pengolah kata)\b/iu',
+            'Microsoft PowerPoint' => '/\b(?:powerpoint|presentasi)\b/iu',
+            'Google Workspace' => '/\b(?:google workspace|google docs|google sheets|google slide)\b/iu',
+            'SQL' => '/\b(?:sql|database|basis data)\b/iu',
+            'PHP' => '/\bphp\b/iu',
+            'JavaScript' => '/\b(?:javascript|js)\b/iu',
+            'Python' => '/\bpython\b/iu',
+            'Laravel' => '/\blaravel\b/iu',
+            'CodeIgniter' => '/\b(?:codeigniter|code igniter)\b/iu',
+            'HTML' => '/\bhtml\b/iu',
+            'CSS' => '/\bcss\b/iu',
+            'Git' => '/\bgit\b/iu',
+            'Docker' => '/\bdocker\b/iu',
+            'Manajemen proyek' => '/\b(?:manajemen proyek|mengelola proyek|mengatur proyek|project management)\b/iu',
+            'Pelaporan' => '/\b(?:laporan|pelaporan|reporting)\b/iu',
+            'Manajemen waktu' => '/\b(?:jadwal|timeline|manajemen waktu)\b/iu',
+            'Administrasi' => '/\b(?:administrasi|mengarsip|arsip|administratif)\b/iu',
+            'Komunikasi' => '/\b(?:komunikasi|berkomunikasi|presentasi|mengoordinasikan rapat)\b/iu',
+            'Analisis data' => '/\b(?:analisis data|menganalisis|tren|data)\b/iu',
+            'Pemasaran digital' => '/\b(?:pemasaran digital|marketing|kampanye digital|media sosial)\b/iu',
+            'Layanan pelanggan' => '/\b(?:layanan pelanggan|customer service|pelanggan)\b/iu',
+            'Akuntansi' => '/\b(?:akuntansi|keuangan|pembukuan|anggaran)\b/iu',
+            'Desain grafis' => '/\b(?:desain grafis|grafis|canva|figma|photoshop)\b/iu',
+        ];
+
+        $found = [];
+        foreach ($catalog as $skill => $pattern) {
+            if (preg_match($pattern, $story) === 1) {
+                $found[] = $skill;
+            }
+            if (count($found) >= 12) {
+                break;
+            }
+        }
+
+        return $found;
+    }
+
+    private function fallbackHeadline(string $story, array $skillItems): string
+    {
+        $rolePatterns = [
+            '/\bkoordinator\s+[^\.,;\n]{2,40}/iu',
+            '/\b(?:analis|administrator|administrasi|staf|staff|pengembang|developer|desainer|designer|manager|manajer|spesialis|specialist|marketing|akuntan|perawat|guru)\s+[^\.,;\n]{0,40}/iu',
+        ];
+        foreach ($rolePatterns as $pattern) {
+            if (preg_match($pattern, $story, $matches) === 1) {
+                $headline = trim(preg_replace('/\s+/u', ' ', $matches[0]) ?? $matches[0]);
+                if ($this->looksLikeProfessionalText($headline, true) && mb_strlen($headline) <= 160) {
+                    return mb_convert_case($headline, MB_CASE_TITLE, 'UTF-8');
+                }
+            }
+        }
+
+        if ($skillItems !== []) {
+            $headline = 'Profesional ' . $skillItems[0];
+            if (mb_strlen($headline) <= 160) {
+                return $headline;
+            }
+        }
+
+        return 'Profesional';
+    }
+
+    private function fallbackSummary(
+        string $headline,
+        string $story,
+        array $experienceItems,
+        array $skillItems,
+    ): string {
+        $facts = array_slice($experienceItems, 0, 3);
+        $firstFacts = implode(', ', array_map(
+            static fn (string $fact): string => mb_strtolower(trim($fact), 'UTF-8'),
+            $facts,
+        ));
+        if ($firstFacts === '') {
+            $storyFacts = $this->storyFacts($story);
+            $firstFacts = implode(', ', array_slice($storyFacts, 0, 3));
+            $firstFacts = mb_strtolower(trim($firstFacts), 'UTF-8');
+        }
+
+        $scope = $skillItems !== []
+            ? implode(', ', array_slice($skillItems, 0, 5))
+            : 'tanggung jawab yang tercatat';
+        $headlineText = trim($headline) !== '' ? trim($headline) : 'Profesional';
+        $summary = $headlineText
+            . ' dengan pengalaman pada kegiatan yang mencakup ' . $firstFacts
+            . '. Pengalaman tersebut didukung oleh keahlian ' . $scope
+            . ' serta pemahaman atas tugas dan hasil kerja yang tercatat.';
+
+        $summary = preg_replace('/\s+/u', ' ', trim($summary)) ?? trim($summary);
+        $summary = mb_substr($summary, 0, 1000, 'UTF-8');
+
+        return $summary;
+    }
+
+    private function storyFacts(string $story): array
+    {
+        $parts = preg_split('/(?:[\r\n]+|(?<=[.!?])\s+|[;]+)\s*/u', trim($story)) ?: [];
+        $facts = [];
+        foreach ($parts as $part) {
+            $fact = trim(preg_replace('/^(?:[-*•]\s*)+/u', '', trim($part)) ?? trim($part));
+            if ($fact === '') {
+                continue;
+            }
+            if (mb_strlen($fact) > 240) {
+                $fact = mb_substr($fact, 0, 237, 'UTF-8') . '...';
+            }
+            $facts[] = $fact;
+        }
+
+        return $facts;
     }
 
     /**

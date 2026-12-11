@@ -8,6 +8,9 @@ use App\Libraries\CvAi\CvAiGenerationException;
 use App\Libraries\CvAi\CvAiStreamTransportInterface;
 use App\Libraries\CvAi\OllamaCvAiDraftGenerator;
 use App\Services\CvAiSanitizer;
+use App\Services\CvAiStoryFileException;
+use App\Services\CvAiStoryFileExtractor;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\CvAi;
 use PHPUnit\Framework\TestCase;
@@ -17,6 +20,46 @@ use PHPUnit\Framework\TestCase;
  */
 final class CvAiTest extends TestCase
 {
+    public function testStoryFileExtractorReadsUtf8TextAndRejectsOversizedFile(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'cv-ai-story-');
+        $this->assertNotFalse($path);
+        file_put_contents($path, "Mengelola proyek.\nMenyusun laporan berkala.");
+
+        $file = new class($path, 'cerita.txt', 'text/plain', filesize($path), UPLOAD_ERR_OK) extends UploadedFile {
+            public function isValid(): bool
+            {
+                return $this->getError() === UPLOAD_ERR_OK && is_file($this->getTempName());
+            }
+        };
+
+        $this->assertSame(
+            "Mengelola proyek.\nMenyusun laporan berkala.",
+            (new CvAiStoryFileExtractor())->extract($file),
+        );
+
+        unlink($path);
+
+        $oversizedPath = tempnam(sys_get_temp_dir(), 'cv-ai-story-large-');
+        $this->assertNotFalse($oversizedPath);
+        file_put_contents($oversizedPath, str_repeat('a', CvAiStoryFileExtractor::MAX_FILE_BYTES + 1));
+        $oversized = new class($oversizedPath, 'cerita.txt', 'text/plain', filesize($oversizedPath), UPLOAD_ERR_OK) extends UploadedFile {
+            public function isValid(): bool
+            {
+                return $this->getError() === UPLOAD_ERR_OK && is_file($this->getTempName());
+            }
+        };
+
+        try {
+            (new CvAiStoryFileExtractor())->extract($oversized);
+            $this->fail('Oversized story file must be rejected.');
+        } catch (CvAiStoryFileException) {
+            $this->assertTrue(true);
+        } finally {
+            unlink($oversizedPath);
+        }
+    }
+
     public function testGeneratorRejectsNonLocalAndReservedOllamaHosts(): void
     {
         foreach ([
@@ -177,7 +220,60 @@ final class CvAiTest extends TestCase
         $this->assertSame('Analis Data', $draft->headline);
         $this->assertSame('Mengelola proyek dan menyusun laporan berkala, mengatur jadwal kerja, memantau progres, serta mendokumentasikan hasil. Selain itu, mengoordinasikan rapat, menyiapkan materi, dan mengarsipkan dokumen yang terkait dengan kegiatan proyek.', $draft->summary);
         $this->assertSame('Menyusun laporan bulanan', $draft->experience);
-        $this->assertSame('', $draft->skills);
+        $this->assertSame('Manajemen proyek, Pelaporan, Manajemen waktu, Komunikasi', $draft->skills);
+    }
+
+    public function testGeneratorUsesTargetRoleAndAddsCompleteAtsFallback(): void
+    {
+        $story = 'Mengelola proyek perangkat lunak, menyusun laporan berkala, mengatur jadwal kerja, memantau progres tim, mengoordinasikan rapat mingguan, dan mengarsipkan dokumen proyek menggunakan Excel dan CodeIgniter.';
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn(json_encode([
+            'message' => [
+                'content' => json_encode([
+                    'headline' => 'Perangkat lunak dengan pengalaman proyek',
+                    'summary' => 'Mengelola proyek.',
+                    'experience' => [],
+                    'education' => [],
+                    'skills' => [],
+                ], JSON_THROW_ON_ERROR),
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        $http = $this->createMock(CvAiHttpClientInterface::class);
+        $capturedPayload = null;
+        $http->expects($this->once())
+            ->method('post')
+            ->with(
+                'http://127.0.0.1:11434/api/chat',
+                $this->callback(static fn (array $payload): bool => is_array($payload)),
+                90,
+            )
+            ->willReturnCallback(static function (
+                string $url,
+                array $payload,
+                int $timeout,
+            ) use (
+                &$capturedPayload,
+                $response,
+            ): ResponseInterface {
+                $capturedPayload = $payload;
+
+                return $response;
+            });
+
+        $config = new CvAi();
+        $config->enabled = true;
+        $draft = (new OllamaCvAiDraftGenerator($config, $http))
+            ->generate($story, 'Koordinator Proyek');
+
+        $this->assertSame('Koordinator Proyek', $draft->headline);
+        $this->assertStringContainsString('Koordinator Proyek', $draft->summary);
+        $this->assertStringContainsString('mengelola proyek perangkat lunak', mb_strtolower($draft->experience, 'UTF-8'));
+        $this->assertStringContainsString('Microsoft Excel', $draft->skills);
+        $this->assertStringContainsString('CodeIgniter', $draft->skills);
+        $payloadContext = json_decode((string) $capturedPayload['messages'][1]['content'], true);
+        $this->assertSame('Koordinator Proyek', $payloadContext['target_pekerjaan']);
     }
 
     public function testStreamingGeneratorParsesChunkedNdjsonAndValidatesBeforeReturningDraft(): void
@@ -243,7 +339,7 @@ final class CvAiTest extends TestCase
         $this->assertSame($content, $visiblePartial);
         $this->assertSame('Koordinator Proyek', $draft->headline);
         $this->assertSame('Mengelola proyek dan menyusun laporan', $draft->experience);
-        $this->assertSame('Manajemen proyek', $draft->skills);
+        $this->assertSame('Manajemen proyek, Pelaporan, Manajemen waktu', $draft->skills);
     }
 
     public function testStreamingGeneratorRejectsAValidLookingPartialWithoutOllamaDoneMarker(): void
@@ -421,9 +517,10 @@ final class CvAiTest extends TestCase
             ->generate('Menyusun laporan bulanan menggunakan SQL.');
 
         $this->assertSame('Menyusun laporan bulanan', $draft->experience);
-        $this->assertSame('', $draft->summary);
+        $this->assertStringContainsString('Analis Data', $draft->summary);
+        $this->assertStringContainsString('menyusun laporan bulanan', mb_strtolower($draft->summary, 'UTF-8'));
         $this->assertSame('', $draft->education);
-        $this->assertSame('SQL', $draft->skills);
+        $this->assertSame('SQL, Pelaporan', $draft->skills);
     }
 
     public function testGeneratorClearsGroundedButTooShortSummary(): void
@@ -447,7 +544,8 @@ final class CvAiTest extends TestCase
         $draft = (new OllamaCvAiDraftGenerator($config, $http))
             ->generate('Mengelola proyek dan laporan berkala.');
 
-        $this->assertSame('', $draft->summary);
+        $this->assertStringContainsString('Koordinator Proyek', $draft->summary);
+        $this->assertStringContainsString('mengelola proyek dan laporan berkala', mb_strtolower($draft->summary, 'UTF-8'));
         $this->assertSame('Mengelola proyek dan laporan berkala', $draft->experience);
     }
 
@@ -472,7 +570,8 @@ final class CvAiTest extends TestCase
         $draft = (new OllamaCvAiDraftGenerator($config, $http))
             ->generate('Menyusun laporan bulanan menggunakan SQL.');
 
-        $this->assertSame('', $draft->summary);
+        $this->assertStringContainsString('Analis Data', $draft->summary);
+        $this->assertStringContainsString('menyusun laporan bulanan', mb_strtolower($draft->summary, 'UTF-8'));
     }
 
     public function testGeneratorKeepsDraftWhenSummaryExceedsItsLengthLimit(): void
@@ -496,7 +595,8 @@ final class CvAiTest extends TestCase
         $draft = (new OllamaCvAiDraftGenerator($config, $http))
             ->generate('Menyusun laporan berkala setiap bulan.');
 
-        $this->assertSame('', $draft->summary);
+        $this->assertStringContainsString('Analis Data', $draft->summary);
+        $this->assertStringContainsString('menyusun laporan berkala', mb_strtolower($draft->summary, 'UTF-8'));
         $this->assertSame('Menyusun laporan berkala', $draft->experience);
     }
 

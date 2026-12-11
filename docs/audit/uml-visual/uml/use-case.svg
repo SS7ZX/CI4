@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="title desc">
+  <title id="title">CV Maker — Formal Use Case Diagram</title>
+  <desc id="desc">Generated from the repository-grounded UML use-case actor and package manifest.</desc>
+  <defs>
+    <style>
+      .serif{font-family:Georgia,'Times New Roman',serif;fill:#1A1A1A}
+      .sans{font-family:Inter,Arial,sans-serif;fill:#1A1A1A}
+      .mono{font-family:Consolas,'Courier New',monospace;fill:#756F63}
+      .assoc{fill:none;stroke:#756F63;stroke-width:2}
+      .actor{fill:none;stroke:#1A1A1A;stroke-width:3}
+    </style>
+  </defs>
+
+  <rect width="2400" height="1500" fill="#F4F0E8"/>
+  <text x="72" y="78" class="serif" font-size="48">Use Case — CV Maker</text>
+  <text x="74" y="112" class="sans" font-size="17" fill="#756F63">Actor primer · boundary aplikasi · use case domain · provider opsional</text>
+
+  <rect x="330" y="150" width="1760" height="1260" rx="12" fill="#FFFEFA" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="358" y="188" class="sans" font-size="21" font-weight="700">CV MAKER APPLICATION</text>
+
+
+  <g class="sans">
+    <g transform="translate(170,300)">
+      <circle cx="0" cy="-64" r="30" fill="#E8DFC8" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">Pengunjung</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">tanpa autentikasi</text>
+    </g>
+  </g>
+
+  <g class="sans">
+    <g transform="translate(170,700)">
+      <circle cx="0" cy="-64" r="30" fill="#E8DFC8" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">Pengguna</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">terautentikasi</text>
+    </g>
+  </g>
+
+  <g class="sans">
+    <g transform="translate(170,1100)">
+      <circle cx="0" cy="-64" r="30" fill="#E8DFC8" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">Admin Pembayaran</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">guard email admin</text>
+    </g>
+  </g>
+
+  <rect x="360" y="220" width="1680" height="220" rx="8" fill="#FAF8F2" stroke="#C9C2B5"/>
+  <text x="384" y="252" class="mono" font-size="14" font-weight="700">01 · ACCOUNT &amp; PUBLIC ACCESS</text>
+
+  <ellipse cx="500" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="500" y="321" class="sans" text-anchor="middle" font-size="15">Akses publik</text>
+  <text x="500" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">beranda · metadata · health</text>
+
+  <ellipse cx="770" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="770" y="321" class="sans" text-anchor="middle" font-size="15">Registrasi</text>
+  <text x="770" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">account + Shield</text>
+
+  <ellipse cx="1040" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="321" class="sans" text-anchor="middle" font-size="15">Login / logout</text>
+  <text x="1040" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">session · CSRF</text>
+
+  <ellipse cx="1310" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1310" y="321" class="sans" text-anchor="middle" font-size="15">Reset kata sandi</text>
+  <text x="1310" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">token · expiry</text>
+
+  <ellipse cx="1580" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1580" y="321" class="sans" text-anchor="middle" font-size="15">Kelola password</text>
+  <text x="1580" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">credential invalidation</text>
+
+  <ellipse cx="1850" cy="326" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1850" y="321" class="sans" text-anchor="middle" font-size="15">Magic-link verify</text>
+  <text x="1850" y="342" class="sans" text-anchor="middle" font-size="13" fill="#756F63">alternative sign-in</text>
+
+  <rect x="360" y="470" width="1680" height="250" rx="8" fill="#F7F3E8" stroke="#C9C2B5"/>
+  <text x="384" y="502" class="mono" font-size="14" font-weight="700">02 · CV AUTHORING &amp; RENDERING</text>
+
+  <ellipse cx="500" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="500" y="585" class="sans" text-anchor="middle" font-size="15">Buat / gandakan CV</text>
+  <text x="500" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">owner-scoped</text>
+
+  <ellipse cx="770" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="770" y="585" class="sans" text-anchor="middle" font-size="15">Edit delapan langkah</text>
+  <text x="770" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">profil · section · urutan</text>
+
+  <ellipse cx="1040" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="585" class="sans" text-anchor="middle" font-size="15">Autosave / validasi</text>
+  <text x="1040" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">throttle · partial save</text>
+
+  <ellipse cx="1310" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1310" y="585" class="sans" text-anchor="middle" font-size="15">Kelola foto</text>
+  <text x="1310" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">upload · replace · tampil</text>
+
+  <ellipse cx="1580" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1580" y="585" class="sans" text-anchor="middle" font-size="15">Pratinjau tema</text>
+  <text x="1580" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">kertas · halaman · A4</text>
+
+  <ellipse cx="1850" cy="590" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1850" y="585" class="sans" text-anchor="middle" font-size="15">Soft-delete CV</text>
+  <text x="1850" y="606" class="sans" text-anchor="middle" font-size="13" fill="#756F63">bukan hard erase</text>
+
+  <ellipse cx="1040" cy="670" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="665" class="sans" text-anchor="middle" font-size="15">Hitung halaman</text>
+  <text x="1040" y="686" class="sans" text-anchor="middle" font-size="13" fill="#756F63">Dompdf · rate limit</text>
+
+  <ellipse cx="1310" cy="670" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1310" y="665" class="sans" text-anchor="middle" font-size="15">Unduh PDF</text>
+  <text x="1310" y="686" class="sans" text-anchor="middle" font-size="13" fill="#756F63">authorization · payment gate</text>
+
+  <rect x="360" y="750" width="820" height="300" rx="8" fill="#F2F6F3" stroke="#C9C2B5"/>
+  <text x="384" y="782" class="mono" font-size="14" font-weight="700">03 · OPTIONAL AI DRAFTING</text>
+
+  <ellipse cx="500" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="500" y="855" class="sans" text-anchor="middle" font-size="15">Masukkan cerita</text>
+  <text x="500" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">profil · peran · fakta</text>
+
+  <ellipse cx="770" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="770" y="855" class="sans" text-anchor="middle" font-size="15">Berikan consent</text>
+  <text x="770" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">sanitasi PII best-effort</text>
+
+  <ellipse cx="1040" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="855" class="sans" text-anchor="middle" font-size="15">Generate draft</text>
+  <text x="1040" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">Ollama · throttle 5/60s</text>
+
+  <ellipse cx="500" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="500" y="955" class="sans" text-anchor="middle" font-size="15">Unggah file cerita</text>
+  <text x="500" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">TXT · MD · CSV · JSON · RTF · DOCX</text>
+
+  <ellipse cx="770" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="770" y="955" class="sans" text-anchor="middle" font-size="15">Speech-to-text</text>
+  <text x="770" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">Web Speech API · id-ID</text>
+
+  <ellipse cx="1040" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="955" class="sans" text-anchor="middle" font-size="15">Review &amp; refine</text>
+  <text x="1040" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">draft transient</text>
+
+  <rect x="1210" y="750" width="830" height="300" rx="8" fill="#F4F6F7" stroke="#C9C2B5"/>
+  <text x="1234" y="782" class="mono" font-size="14" font-weight="700">04 · JOB SEARCH &amp; APPLICATION TRACKING</text>
+
+  <ellipse cx="1350" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1350" y="855" class="sans" text-anchor="middle" font-size="15">Consent pencarian</text>
+  <text x="1350" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">grant / revoke per-CV</text>
+
+  <ellipse cx="1620" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1620" y="855" class="sans" text-anchor="middle" font-size="15">Kelola preferensi</text>
+  <text x="1620" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">title · lokasi · remote</text>
+
+  <ellipse cx="1890" cy="860" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1890" y="855" class="sans" text-anchor="middle" font-size="15">Refresh lowongan</text>
+  <text x="1890" y="876" class="sans" text-anchor="middle" font-size="13" fill="#756F63">normalize · score</text>
+
+  <ellipse cx="1350" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1350" y="955" class="sans" text-anchor="middle" font-size="15">Save / hide match</text>
+  <text x="1350" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">status match</text>
+
+  <ellipse cx="1620" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1620" y="955" class="sans" text-anchor="middle" font-size="15">Tracker lamaran</text>
+  <text x="1620" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">status · catatan · event</text>
+
+  <ellipse cx="1890" cy="960" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1890" y="955" class="sans" text-anchor="middle" font-size="15">Insight skill gap</text>
+  <text x="1890" y="976" class="sans" text-anchor="middle" font-size="13" fill="#756F63">bukan hasil placement</text>
+
+  <rect x="360" y="1080" width="1680" height="270" rx="8" fill="#F8F2EC" stroke="#C9C2B5"/>
+  <text x="384" y="1112" class="mono" font-size="14" font-weight="700">05 · MANUAL DOWNLOAD PAYMENT</text>
+
+  <ellipse cx="500" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="500" y="1185" class="sans" text-anchor="middle" font-size="15">Buka checkout</text>
+  <text x="500" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">QR · harga · status</text>
+
+  <ellipse cx="770" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="770" y="1185" class="sans" text-anchor="middle" font-size="15">Unggah bukti</text>
+  <text x="770" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">gambar · owner scope</text>
+
+  <ellipse cx="1040" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="1185" class="sans" text-anchor="middle" font-size="15">Kelola antrean</text>
+  <text x="1040" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">admin guard</text>
+
+  <ellipse cx="1310" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1310" y="1185" class="sans" text-anchor="middle" font-size="15">Approve / reject</text>
+  <text x="1310" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">status · review note</text>
+
+  <ellipse cx="1580" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1580" y="1185" class="sans" text-anchor="middle" font-size="15">Kelola QR</text>
+  <text x="1580" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">gambar manual statis</text>
+
+  <ellipse cx="1850" cy="1190" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1850" y="1185" class="sans" text-anchor="middle" font-size="15">Unduh PDF</text>
+  <text x="1850" y="1206" class="sans" text-anchor="middle" font-size="13" fill="#756F63">approved only</text>
+
+  <ellipse cx="1040" cy="1280" rx="112" ry="48" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <text x="1040" y="1275" class="sans" text-anchor="middle" font-size="15">Tunggu pending</text>
+  <text x="1040" y="1296" class="sans" text-anchor="middle" font-size="13" fill="#756F63">tidak otomatis settled</text>
+
+  <g class="sans">
+    <g transform="translate(2250,620)">
+      <circle cx="0" cy="-64" r="30" fill="#D7E1DC" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">Ollama</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">lokal · AI opsional</text>
+    </g>
+  </g>
+
+  <g class="sans">
+    <g transform="translate(2250,930)">
+      <circle cx="0" cy="-64" r="30" fill="#D7E1DC" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">Jooble</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">provider · pencarian</text>
+    </g>
+  </g>
+
+  <g class="sans">
+    <g transform="translate(2250,1240)">
+      <circle cx="0" cy="-64" r="30" fill="#D7E1DC" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="0" y1="-34" x2="0" y2="42" class="actor"/>
+      <line x1="-42" y1="-10" x2="42" y2="-10" class="actor"/>
+      <line x1="0" y1="42" x2="-38" y2="94" class="actor"/>
+      <line x1="0" y1="42" x2="38" y2="94" class="actor"/>
+      <text x="0" y="126" text-anchor="middle" font-size="17" font-weight="700">SMTP</text>
+      <text x="0" y="150" text-anchor="middle" font-size="13" fill="#756F63">reset · notifikasi</text>
+    </g>
+  </g>
+
+  <g class="assoc">
+    <line x1="220" y1="300" x2="388" y2="326"/>
+    <line x1="220" y1="700" x2="388" y2="590"/>
+    <line x1="220" y1="700" x2="388" y2="860"/>
+    <line x1="220" y1="700" x2="1238" y2="860"/>
+    <line x1="220" y1="700" x2="388" y2="1190"/>
+    <line x1="220" y1="1100" x2="928" y2="1190"/>
+  </g>
+
+  <g class="assoc">
+    <line x1="1152" y1="860" x2="2208" y2="620"/>
+    <line x1="2002" y1="860" x2="2208" y2="930"/>
+    <line x1="1422" y1="326" x2="2208" y2="1240"/>
+  </g>
+
+  <rect x="72" y="1434" width="2256" height="44" rx="6" fill="#FFFEFA" stroke="#C9C2B5"/>
+  <text x="94" y="1462" class="sans" font-size="13" fill="#756F63">Scope: working-tree routes/services. Tidak membuktikan live SMTP, Jooble contract, Ollama retention, atau production readiness.</text>
+</svg>

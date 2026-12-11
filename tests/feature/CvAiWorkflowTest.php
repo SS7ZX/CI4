@@ -279,7 +279,7 @@ final class CvAiWorkflowTest extends CIUnitTestCase
             $this->assertStringNotContainsString('+62 812 3456 7890', $preparedStory);
             $generator->expects($this->once())
                 ->method('generate')
-                ->with($preparedStory)
+                ->with($preparedStory, '')
                 ->willReturn(new CvAiDraft(
                     'Koordinator Proyek',
                     '',
