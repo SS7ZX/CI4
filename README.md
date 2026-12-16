@@ -19,10 +19,10 @@ Ekstensi `pgsql` dipakai driver Postgre bawaan CodeIgniter. Ekstensi `gd` diperl
    composer install
    ```
 
-2. Jika `.env` belum ada, salin `.env.example` ke `.env`. Jika sudah ada, pertahankan file tersebut dan tambahkan atau perbarui nilai yang diperlukan. Jangan commit `.env`.
+2. Jika `.env` belum ada, salin template CodeIgniter `env` ke `.env`. Jika sudah ada, pertahankan file tersebut dan tambahkan atau perbarui nilai yang diperlukan. Jangan commit `.env`.
 
    ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   if (-not (Test-Path .env)) { Copy-Item env .env }
    ```
 
 3. Di Supabase, buka **Project Settings > Database > Connection string**, pilih **Session pooler** dari Supavisor, lalu salin host, username, dan password ke `.env`. Gunakan port `5432`, database `postgres`, serta `sslmode = require`. Ganti nilai contoh `region` dan `project-ref`.
@@ -59,7 +59,7 @@ Ekstensi `pgsql` dipakai driver Postgre bawaan CodeIgniter. Ekstensi `gd` diperl
    php spark db:seed App\\Database\\Seeds\\CvExampleSeeder
    ```
 
-   Seeder menolak environment production. Akun contoh memakai email `cv-contoh@example.test` dan kata sandi acak yang tidak disimpan.
+   Seeder menolak environment production. Akun contoh memakai email `cv-contoh@example.test` dan kata sandi acak yang tidak disimpan. Untuk presentasi lokal, tambahkan `CV_DEMO_LOGIN_ENABLED = true` ke `.env`, lalu buka `/login` dan pilih **Masuk dengan akun presentasi** atau **Masuk sebagai admin presentasi**. Tombol admin membuat akun sintetis `admin-demo@example.test` dan langsung membuka panel `/admin`; akun ini hanya memperoleh izin admin di environment `development` atau `testing` saat fitur demo aktif. Production selalu menolak akses demo. Akun demo bersama menggunakan data sintetis dan perubahan CV tersimpan.
 
 8. Pasang dan bangun aset frontend:
 
@@ -169,12 +169,18 @@ Setelah `.env` dan migration siap, buka `/register` untuk membuat akun. Pendafta
 ## Pembayaran unduhan
 
 - Unduhan PDF dikenai biaya satu kali sebesar Rp15.000 per CV. Setelah pembayaran disetujui, CV tersebut dapat diunduh kembali tanpa pembayaran tambahan. Duplikat CV dianggap CV baru.
-- Pembayaran memakai QRIS statis tanpa gateway. Pengguna mengirim bukti pembayaran, lalu admin memeriksanya secara manual sebelum unduhan dibuka. Aplikasi tidak dapat memastikan uang masuk hanya dari pemindaian QRIS. Gambar QRIS dan bukti disimpan di `writable/uploads/cv-payments`, tidak disajikan sebagai file publik.
+- Pembayaran memakai QRIS statis tanpa gateway. Nominal invoice menambahkan kode unik 1–999 pada harga dasar dan berlaku 30 menit. Pengguna tetap dapat mengunggah bukti pembayaran; admin memeriksa pembayaran sebelum unduhan dibuka. Gambar QRIS dan bukti disimpan di `writable/uploads/cv-payments`, tidak disajikan sebagai file publik.
+- Listener Android/MacroDroid mengirim notifikasi ke `/api/webhooks/dana-mobile` memakai bearer secret bersama. Listener hanya membuat kandidat berdasarkan package, teks notifikasi, dan nominal; notifikasi itu bukan bukti dari DANA dan **tidak** mengubah pembayaran menjadi lunas. Admin wajib memeriksa transaksi di aplikasi DANA Bisnis dan mengonfirmasi kandidat sebelum unduhan terbuka. Simpan secret minimal 32 karakter hanya di `.env` dan MacroDroid, gunakan HTTPS, serta rotasi jika perangkat/akun MacroDroid tidak lagi tepercaya.
+- Panduan langkah konfigurasi Android, heartbeat, batas kepercayaan, dan uji endpoint tersedia di [docs/audit/DANA-MOBILE-LISTENER.md](docs/audit/DANA-MOBILE-LISTENER.md).
+- `QRIS_BASE_AMOUNT` mengatur harga dasar (default mengikuti `CV_DOWNLOAD_PRICE_IDR`); `QRIS_EXPIRY_MINUTES` mengatur masa tagihan (default 30 menit, maksimal 1.440); `DANA_MOBILE_WEBHOOK_SECRET` mengatur secret bearer webhook dan harus berisi minimal 32 karakter agar endpoint aktif. Gambar QRIS dikelola melalui panel admin yang terlindungi, sehingga `QRIS_STATIC_IMAGE_PATH` tidak dipakai.
+- Integrasi DANA Bisnis **belum tersedia untuk transaksi**. Konfigurasi dan migrasi yang ada hanya kerangka; alur pembuatan pesanan, kontrak signature resmi, verifikasi status/jumlah/referensi, idempotensi, dan penyelesaian pembayaran belum diimplementasikan. Biarkan `DANA_PAYMENT_ENABLED=false`; jangan isi kredensial produksi atau mengandalkan callback ini.
+- Endpoint `/webhooks/dana` tetap merupakan kerangka HMAC resmi yang belum diimplementasikan. Jangan aktifkan `DANA_PAYMENT_ENABLED`. Listener ponsel merupakan jalur rekonsiliasi berbantuan notifikasi yang terpisah, bukan integrasi gateway atau verifikasi server-ke-server.
+- `CV_PAYMENT_ADMIN_EMAILS` mengirim email kepada admin. Halaman pemeriksaan dan halaman pembayaran juga menyediakan notifikasi browser setelah pengguna memberi izin; notifikasi browser tidak menggantikan verifikasi server atau email.
 - Tambahkan `CV_PAYMENT_ADMIN_EMAILS = 'email-admin@example.id'` ke `.env`, memakai alamat email akun yang sudah terdaftar. Beberapa admin dapat dipisahkan dengan koma. Admin masuk lalu membuka dashboard dan memilih Pemeriksaan pembayaran untuk memasang gambar QRIS serta memeriksa antrean. Admin menerima email ketika bukti baru dikirim; pengguna menerima email ketika pembayaran disetujui atau ditolak.
 - Konfigurasikan pengiriman email melalui opsi `email.*` di `.env` sesuai penyedia SMTP yang digunakan. Jika pengiriman gagal, status pembayaran tetap tersimpan dan kegagalan dicatat di log aplikasi. Notifikasi email bukan konfirmasi transaksi dari bank atau penyedia QRIS.
 - QRIS yang diberikan untuk workspace pengembangan disimpan di `writable/uploads/cv-payments` dan diabaikan Git. File itu tidak disertakan dalam source code; setelah deploy ke lingkungan lain, admin perlu mengunggah QRIS melalui panel Pemeriksaan pembayaran.
-- Harga dapat diubah melalui `CV_DOWNLOAD_PRICE_IDR = 15000`. Nilai disalin ke catatan pembayaran saat bukti dikirim.
-- Migration `CreateCvDownloadPayments` membuat catatan pembayaran, indeks, foreign key cascade, serta RLS tanpa policy pada PostgreSQL. Terapkan migration sebelum membuka unduhan berbayar. Aplikasi tidak menjalankan migration otomatis.
+- Harga dasar dapat diubah melalui `QRIS_BASE_AMOUNT = 15000` (default mengikuti `CV_DOWNLOAD_PRICE_IDR`). Nominal invoice penuh disimpan bersama bukti dan memiliki kode unik.
+- Migration `CreateCvDownloadPayments` dan `AddQrisNotificationReconciliation` membuat catatan pembayaran, invoice, log notifikasi, indeks, foreign key cascade, serta RLS tanpa policy pada PostgreSQL. Terapkan migration sebelum membuka unduhan berbayar. Aplikasi tidak menjalankan migration otomatis.
 - Bukti yang ditolak dapat dikirim ulang. Bukti yang masih menunggu atau sudah disetujui tidak dapat diganti. Unduhan hanya dibuka untuk pemilik CV setelah status menjadi disetujui.
 
 ## Halaman error dan indeks mesin pencari
@@ -285,13 +291,15 @@ ekstensi tersebut dimuat sementara oleh `composer test`.
    npm run build
    ```
 
-3. Buat `.env` dari `.env.example`, jangan menyalin nilai lokal. Atur minimal:
+3. Buat `.env` dari template `env`, jangan menyalin nilai lokal. Atur minimal:
 
    ```ini
    CI_ENVIRONMENT = production
    app.baseURL = 'https://cv.example.id/'
    app.forceGlobalSecureRequests = true
    CV_DOWNLOAD_PRICE_IDR = 15000
+   QRIS_BASE_AMOUNT = 15000
+   QRIS_EXPIRY_MINUTES = 30
    CV_PAYMENT_ADMIN_EMAILS = 'email-admin@example.id'
    cookie.secure = true
    encryption.key = 'nilai-acak-yang-dihasilkan-php-spark-key-generate'
@@ -303,7 +311,7 @@ ekstensi tersebut dimuat sementara oleh `composer test`.
    database.default.sslmode = require
    ```
 
-   Buat key dengan `php spark key:generate`, simpan nilainya di secret manager, lalu atur SMTP pada `.env` bila fitur tautan masuk digunakan. Jangan gunakan Supabase service-role key atau anon key sebagai kredensial koneksi database.
+   Buat key dengan `php spark key:generate`, simpan nilainya di secret manager, lalu atur SMTP pada `.env` bila fitur tautan masuk digunakan. Jangan gunakan Supabase service-role key atau anon key sebagai kredensial koneksi database. Bila mengaktifkan listener Android, buat `DANA_MOBILE_WEBHOOK_SECRET` acak minimal 32 karakter dan salin hanya ke `.env` serta MacroDroid. Listener menghasilkan kandidat, bukan verifikasi pembayaran otomatis.
 4. Pastikan HTTPS aktif di load balancer/web server sebelum mengaktifkan redirect HTTPS. Bila aplikasi berjalan di belakang reverse proxy, konfigurasi hanya IP proxy yang dipercaya pada `Config\App::$proxyIPs`; jangan mempercayai header forwarded dari semua alamat.
 5. Berikan akun layanan web hak baca pada kode dan hak tulis terbatas hanya pada direktori `writable/`. Contoh Linux: pemilik deploy, grup PHP-FPM, direktori writable `750` dan file writable `640`. Jangan menggunakan izin `777`. Di Windows/IIS, berikan Modify hanya kepada identity application pool untuk folder `writable`.
 6. Terapkan migration memakai kredensial database production setelah backup dan review:

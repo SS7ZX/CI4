@@ -143,13 +143,7 @@ class ContentSecurityPolicy extends BaseConfig
      *
      * @var list<string>|string
      */
-    public array|string $formAction = [
-        'self',
-        'http://localhost:8080',
-        'http://127.0.0.1:8080',
-        'http://localhost:8088',
-        'http://127.0.0.1:8088',
-    ];
+    public array|string $formAction = 'self';
 
     /**
      * Specifies the sources that can embed the current page.

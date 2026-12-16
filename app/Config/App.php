@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
+use InvalidArgumentException;
 
 class App extends BaseConfig
 {
@@ -211,6 +212,7 @@ class App extends BaseConfig
             env('app.allowedHostnames', ''),
         );
         $this->appTimezone = env('app.appTimezone', $this->appTimezone);
+        $this->proxyIPs = $this->readTrustedProxyIps((string) env('APP_TRUSTED_PROXY_IPS', ''));
         $this->forceGlobalSecureRequests = filter_var(
             env('app.forceGlobalSecureRequests', $this->forceGlobalSecureRequests),
             FILTER_VALIDATE_BOOLEAN,
@@ -251,5 +253,35 @@ class App extends BaseConfig
         }
 
         return array_values(array_unique($hostnames));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function readTrustedProxyIps(string $configured): array
+    {
+        $proxyAddresses = preg_split('/[,;\r\n]+/', trim($configured)) ?: [];
+        $trustedProxies = [];
+
+        foreach ($proxyAddresses as $proxyAddress) {
+            $proxyAddress = trim($proxyAddress);
+            if ($proxyAddress === '') {
+                continue;
+            }
+
+            [$address, $prefix] = array_pad(explode('/', $proxyAddress, 2), 2, null);
+            $addressFilter = filter_var($address, FILTER_VALIDATE_IP);
+            $maxPrefix = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false ? 32 : 128;
+            if (
+                $addressFilter === false
+                || ($prefix !== null && (! ctype_digit($prefix) || (int) $prefix > $maxPrefix))
+            ) {
+                throw new InvalidArgumentException('APP_TRUSTED_PROXY_IPS berisi alamat IP atau CIDR yang tidak valid.');
+            }
+
+            $trustedProxies[$proxyAddress] = 'X-Forwarded-For';
+        }
+
+        return $trustedProxies;
     }
 }

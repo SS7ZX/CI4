@@ -305,13 +305,13 @@ final class CvBuilderService
                     $this->saveSummaryStep($cvId, $payload);
                     break;
                 case 3:
-                    $this->replaceRows($cvId, 'experiences', $payload['experiences']);
+                    $this->replaceRows($cvId, 'experiences', $payload['experiences'] ?? []);
                     break;
                 case 4:
-                    $this->replaceRows($cvId, 'educations', $payload['educations']);
+                    $this->replaceRows($cvId, 'educations', $payload['educations'] ?? []);
                     break;
                 case 5:
-                    $this->replaceRows($cvId, 'skill_groups', $payload['skill_groups']);
+                    $this->replaceRows($cvId, 'skill_groups', $payload['skill_groups'] ?? []);
                     break;
                 case 6:
                     $this->saveAdditionalStep($cvId, $payload);

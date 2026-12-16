@@ -51,7 +51,7 @@ test('service worker caches the app shell and serves offline navigation and asse
     const cache = {
         async addAll(paths) {
             for (const path of paths) {
-                stores.get('cv-maker-shell-v1').set(
+                stores.get('cv-maker-shell-v2').set(
                     new URL(path, origin).href,
                     new Response(path, { status: 200 }),
                 );
@@ -61,10 +61,10 @@ test('service worker caches the app shell and serves offline navigation and asse
             const url = typeof request === 'string'
                 ? new URL(request, origin).href
                 : request.url;
-            return stores.get('cv-maker-shell-v1').get(url);
+            return stores.get('cv-maker-shell-v2').get(url);
         },
         async put(request, response) {
-            stores.get('cv-maker-shell-v1').set(request.url, response);
+            stores.get('cv-maker-shell-v2').set(request.url, response);
         },
     };
     const caches = {
@@ -112,13 +112,13 @@ test('service worker caches the app shell and serves offline navigation and asse
     let install;
     listeners.get('install')({ waitUntil(promise) { install = promise; } });
     await install;
-    assert.deepEqual(await caches.keys(), ['cv-maker-shell-v1']);
+    assert.deepEqual(await caches.keys(), ['cv-maker-shell-v2']);
 
     await caches.open('cv-maker-shell-v0');
     let activate;
     listeners.get('activate')({ waitUntil(promise) { activate = promise; } });
     await activate;
-    assert.deepEqual(await caches.keys(), ['cv-maker-shell-v1']);
+    assert.deepEqual(await caches.keys(), ['cv-maker-shell-v2']);
 
     let navigation;
     listeners.get('fetch')({

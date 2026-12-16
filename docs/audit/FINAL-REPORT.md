@@ -17,7 +17,9 @@ The audit used the current working tree. It was already dirty before the audit b
 - Checked the homepage and registration page at a 517px viewport: no application horizontal overflow, one H1 per page, and visible controls were labeled. Theme and navigation toggles exposed their updated accessible state; CodeIgniter's development toolbar was excluded from app findings.
 - Measured compiled assets: app.css 102,944 bytes, Alpine 55,969, HTMX 52,182, cv-builder.js 22,898, and motion-shell.js 14,170. No speculative bundle changes were made.
 - Route/access review and bounded upload/payment review did not verify a missing CV owner check, session route guard, or admin payment guard.
+- Added an optional Android notification listener for QRIS reconciliation. Its messages are explicitly treated as untrusted candidates; only a human admin's independent review can mark payment paid and unlock a CV download.
 - Current Composer and npm dependency audits report no advisories.
+- This changed during the 2026-12-14 revalidation: Composer detected two advisories in `masterminds/html5` 2.11.0. The dependency is now locked to 2.13.0; both dependency audits are clean again.
 - No production migration, deployment, backup/restore, or external provider behavior is verified.
 - Added a repeatable `composer check` and `npm run check` entry point plus a secretless GitHub Actions workflow for CI/staging candidates.
 - Completed the automated staging-readiness gate: unified PHP/frontend checks, route inventory, dependency audits, build, and patch validation.
@@ -31,6 +33,7 @@ The audit used the current working tree. It was already dirty before the audit b
 | SEC-001 | Medium | Password reset/change left other active sessions and reset remember-me tokens usable. | Fixed with per-login credential fingerprints, protected-route invalidation, and reset token purge. |
 | SEC-002 | Medium | Authenticated dashboard responses were not consistently marked private/no-store. | Fixed by a route-group after-filter; isolated regression verified. |
 | AI-002 | Medium | Repeated valid AI generation/refinement requests had no per-user resource limit. | Fixed with a five-token per-user bucket and localized HTML/SSE feedback. |
+| PAY-004 | Medium | MacroDroid notifications and a shared secret cannot authenticate an actual DANA settlement. | Mitigated by a review gate: notifications create candidates only; an admin must confirm against DANA before payment is approved. |
 
 See [FINDINGS.md](./FINDINGS.md) for reproduction evidence, affected paths, and regression commands.
 
@@ -76,3 +79,36 @@ Use [PRIVACY-DATA-MAP.md](./PRIVACY-DATA-MAP.md), [THREAT-MODEL.md](./THREAT-MOD
 ## Change handling
 
 No new commit was created. The worktree contains unrelated pre-existing modifications; do not stage whole files without reviewing hunks. The local branch and commits recorded in [PROGRESS.md](./PROGRESS.md) preserve the earlier audit baseline and dependency update.
+
+## Current-session revalidation (2026-12-12)
+
+- `composer check`: passed; 147 PHP tests, 1,231 assertions, one opt-in local Ollama test skipped. Composer validation, dependency audit, and route listing passed.
+- `npm run check`: passed; frontend build and 53 JavaScript tests. `npm audit --audit-level=low`: zero vulnerabilities.
+- Focused PHPStan analysis of `OllamaCvAiDraftGenerator.php`: no errors after adding response-shape validation and correcting local-host resolution. Whole-app PHPStan remains non-clean and reports 1,000+ diagnostics in this run; output is capped at 1,000.
+- Browser verification confirmed the landing-page workflow/cost/FAQ anchors are available on desktop and in the mobile menu and navigate to their matching sections.
+- Malformed structured and streamed Ollama envelopes now fail as controlled `invalid_response` cases, covered by two regressions.
+- No live external service or production/staging environment was accessed. This revalidation does not change the report's deployment gate or claim an exhaustive security proof.
+
+## Current-session audit and revalidation (2026-12-14)
+
+- `composer audit` initially found two medium advisories affecting `masterminds/html5` 2.11.0 (PKSA-cnsr-z4mf-dxg5 and PKSA-hwqc-tm2g-7g35). Updated the compatible transitive lock to 2.13.0; Composer audit now reports no advisories. `npm audit --audit-level=low` also reports zero vulnerabilities.
+- Reviewed the new DANA payment scaffold. A valid HMAC was previously acknowledged with HTTP 202 even though the endpoint did not validate event/order/amount data, persist an event, or update payment status. It now fails closed with HTTP 503; a synthetic correctly signed callback regression verifies this. The webhook CSRF exception is exact-route only.
+- Confirmed and fixed SQLite migration rollback leaving DANA columns behind. The SQLite feature test executes `down()`, checks the columns/event table were removed, then restores the migration.
+- Clarified in `README.md` that DANA is not a transaction-ready integration, the HMAC scaffold is not verified against the official protocol, and production credentials must not be enabled.
+- Moved the browser-notification action and admin notification copy into the Bahasa Indonesia language file and escaped data attributes; JavaScript consumes localized copy rather than embedding user-facing strings.
+- Corrected admin payment polling to count all pending rows independently of the 50-row queue cap; a feature regression verifies 51 pending rows report count 51 while the display queue remains capped at 50.
+- `composer check`: passed after all changes; 152 PHP tests / 1,249 assertions, with one opt-in Ollama live test skipped. Manifest validation, Composer audit, and route inventory passed.
+- `npm run check`: passed; frontend build and 54 JavaScript tests. `npm audit --audit-level=low` found zero vulnerabilities.
+- PHP syntax is valid for all 253 files under `app/`; `git diff --check` passed.
+- Focused PHPStan for the Ollama generator is clean. Combined analysis of payment controller/service/migration and AI code still reports 92 diagnostics, mostly framework helper/type/bootstrap limitations. Whole-application maximum-level analysis remains non-clean; do not treat static analysis as a clean production gate.
+- No production, staging, PostgreSQL, DANA, or live Ollama target was used; DANA integration remains disabled and unimplemented.
+
+## Current-session payment listener continuation (2026-12-14)
+
+- Implemented unique-amount invoice allocation, expiry, listener heartbeat, bounded notification parsing, replay logging, candidate matching, admin reconciliation, and checkout status polling. Manual proof remains available.
+- The notification listener is not payment verification: incoming payloads are not signed by DANA, and the package name is user-supplied. Matches stay in `reported` state; unmatched and late notifications remain reviewable. Admin confirmation is required before download access.
+- The pre-existing official-provider callback remains fail-closed and separate from the Android listener. Keep `DANA_PAYMENT_ENABLED=false` unless the official integration is implemented and sandbox-verified.
+- `composer check`: passed; 156 PHP tests / 1,300 assertions, with one opt-in Ollama test skipped. Composer manifest validation, Composer audit, and route inventory passed.
+- `npm run check`: passed; production asset build and all 54 JavaScript tests. `npm audit --audit-level=low`: zero vulnerabilities.
+- The timer test now checks the actual named polling interval and callback form; cleanup behavior is covered in the existing client implementation.
+- PostgreSQL/Supavisor concurrency, production cache/throttler sharing, real MacroDroid delivery, DANA transaction matching, staging, and deployment remain unverified. Run the deployment checklist before enabling this pathway.

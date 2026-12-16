@@ -13,6 +13,7 @@ use App\Services\CvValidationException;
 use App\Services\ThemeRegistry;
 use App\Services\CvAiStoryFileExtractor;
 use App\Services\CvAiStoryFileException;
+use App\Services\DemoAccountService;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -41,6 +42,8 @@ final class Dashboard extends BaseController
             'themes' => array_column((new ThemeRegistry())->all(), null, 'key'),
             'userEmail' => (string) $user->email,
             'canReviewPayments' => (new CvPaymentService())->isAdmin((string) $user->email),
+            'demoAdminEnabled' => (new DemoAccountService())->isEnabled()
+                && ! (new CvPaymentService())->isAdmin((string) $user->email),
             'cvAiEnabled' => $cvAi->enabled,
             'cvAiStatus' => $cvAiStatus,
         ]);

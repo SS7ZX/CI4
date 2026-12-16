@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+env
+vendor
+node_modules
+tests
+docs
+database.db
+writable/cache
+writable/logs
+writable/session
+writable/uploads

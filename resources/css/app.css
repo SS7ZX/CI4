@@ -1431,3 +1431,11 @@ html[data-theme="dark"] .auth-paper-divider {
         min-height: 0;
     }
 }
+
+@media (max-width: 639px) {
+    input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+    select,
+    textarea {
+        font-size: 1rem;
+    }
+}

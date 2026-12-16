@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Libraries\Payments\PaymentException;
 use App\Libraries\Payments\PaymentEmailNotifier;
+use App\Libraries\Payments\PaymentDatabaseTransaction;
+use App\Libraries\Payments\PaymentClock;
 use App\Libraries\Payments\PaymentImageStorage;
 use App\Libraries\Payments\PaymentNotifierInterface;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -13,6 +15,7 @@ use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserModel;
 use Config\CvPayments;
+use Config\Demo;
 use Throwable;
 
 final class CvPaymentService
@@ -42,9 +45,33 @@ final class CvPaymentService
         return $this->config->priceIdr;
     }
 
+    /**
+     * @return array{enabled: bool, environment: string, apiBaseUrl: string, merchantId: string,
+     *     clientId: string, webhookSecret: string, signatureHeader: string, signatureAlgorithm: string}
+     */
+    public function danaConfig(): array
+    {
+        return [
+            'enabled' => $this->config->danaEnabled,
+            'environment' => $this->config->danaEnvironment,
+            'apiBaseUrl' => $this->config->danaApiBaseUrl,
+            'merchantId' => $this->config->danaMerchantId,
+            'clientId' => $this->config->danaClientId,
+            'webhookSecret' => $this->config->danaWebhookSecret,
+            'signatureHeader' => $this->config->danaWebhookSignatureHeader,
+            'signatureAlgorithm' => $this->config->danaWebhookSignatureAlgorithm,
+        ];
+    }
+
     public function isAdmin(string $email): bool
     {
-        return in_array(strtolower(trim($email)), $this->config->adminEmails, true);
+        $normalizedEmail = strtolower(trim($email));
+
+        return in_array($normalizedEmail, $this->config->adminEmails, true)
+            || (
+                config(Demo::class)->isLoginEnabled()
+                && $normalizedEmail === DemoAccountService::ADMIN_EMAIL
+            );
     }
 
     public function hasQr(): bool
@@ -54,7 +81,17 @@ final class CvPaymentService
 
     public function hasPaid(int $userId, string $cvId): bool
     {
-        return db_connect()->table('cv_download_payments')
+        $database = db_connect();
+        $manualApproval = $database->table('cv_download_payments')
+            ->where('user_id', $userId)
+            ->where('cv_id', $cvId)
+            ->where('status', 'approved')
+            ->countAllResults() > 0;
+        if ($manualApproval) {
+            return true;
+        }
+
+        return $database->table('qris_payment_invoices')
             ->where('user_id', $userId)
             ->where('cv_id', $cvId)
             ->where('status', 'approved')
@@ -90,6 +127,11 @@ final class CvPaymentService
             throw new PaymentException(lang('Payments.qr_not_configured'));
         }
 
+        $invoice = (new QrisInvoiceService($this->config, $this->cvs))->getOrCreateInvoice($userId, $cvId);
+        if (! is_array($invoice) || ($invoice['status'] ?? null) === 'approved') {
+            throw new PaymentException(lang('Payments.already_approved'));
+        }
+
         $existing = $this->findForOwner($userId, $cvId);
         if (($existing['status'] ?? null) === 'approved') {
             throw new PaymentException(lang('Payments.already_approved'));
@@ -100,9 +142,9 @@ final class CvPaymentService
 
         $proofPath = $this->storage->storeProof($file, $this->config->maxImageSizeBytes);
         $database = db_connect();
-        $database->transBegin();
 
         try {
+            PaymentDatabaseTransaction::begin($database);
             if ($database->DBDriver === 'Postgre') {
                 $table = 'public.' . $database->protectIdentifiers(
                     $database->prefixTable('cv_download_payments'),
@@ -132,7 +174,8 @@ final class CvPaymentService
             $payment = [
                 'user_id'           => $userId,
                 'cv_id'             => $cvId,
-                'amount_idr'        => $this->config->priceIdr,
+                'invoice_id'        => $invoice['id'],
+                'amount_idr'        => (int) $invoice['total_amount'],
                 'status'            => 'pending',
                 'proof_path'        => $proofPath,
                 'reviewed_by'       => null,
@@ -156,10 +199,7 @@ final class CvPaymentService
                 ]);
             }
 
-            if (! $database->transStatus()) {
-                throw new PaymentException(lang('Payments.proof_submit_failed'));
-            }
-            $database->transCommit();
+            PaymentDatabaseTransaction::commit($database);
         } catch (Throwable $exception) {
             $database->transRollback();
             try {
@@ -184,7 +224,7 @@ final class CvPaymentService
 
         $savedPayment = $this->findForOwner($userId, $cvId)
             ?? throw new PaymentException(lang('Payments.proof_submit_failed'));
-        $this->notifier->notifyAdminsOfProof($cv->title, $this->config->priceIdr);
+        $this->notifier->notifyAdminsOfProof($cv->title, (int) $savedPayment['amount_idr']);
 
         return $savedPayment;
     }
@@ -217,6 +257,13 @@ final class CvPaymentService
             ->getResultArray();
     }
 
+    public function pendingPaymentCount(): int
+    {
+        return db_connect()->table('cv_download_payments')
+            ->where('status', 'pending')
+            ->countAllResults();
+    }
+
     /**
      * @return array<string, mixed>|null
      */
@@ -245,8 +292,9 @@ final class CvPaymentService
         }
 
         $database = db_connect();
-        $database->transBegin();
         try {
+            PaymentDatabaseTransaction::begin($database);
+            \App\Libraries\Payments\PaymentDatabaseLock::acquire($database);
             if ($database->DBDriver === 'Postgre') {
                 $paymentTable = 'public.' . $database->protectIdentifiers(
                     $database->prefixTable('cv_download_payments'),
@@ -283,7 +331,30 @@ final class CvPaymentService
                 $database->transRollback();
                 return false;
             }
-            $database->transCommit();
+
+            $invoiceId = $payment['invoice_id'] ?? null;
+            if (is_string($invoiceId) && $invoiceId !== '') {
+                $now = PaymentClock::nowForDatabase($database);
+                $database->table('qris_payment_invoices')
+                    ->where('id', $invoiceId)
+                    ->whereIn('status', ['pending', 'reported', 'expired'])
+                    ->update([
+                        'status' => $status,
+                        'paid_at' => $status === 'approved' ? $now : null,
+                        'verified_by' => 'ADMIN_' . $reviewerId,
+                        'admin_note' => $note === '' ? null : $note,
+                        'active_unique_code' => null,
+                        'active_amount' => null,
+                        'active_cv_id' => null,
+                        'updated_at' => $now,
+                    ]);
+                if ($database->affectedRows() !== 1 || $database->transStatus() === false) {
+                    $database->transRollback();
+
+                    return false;
+                }
+            }
+            PaymentDatabaseTransaction::commit($database);
         } catch (Throwable $exception) {
             $database->transRollback();
             throw $exception;

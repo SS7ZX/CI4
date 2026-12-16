@@ -85,25 +85,37 @@ $robotsDirective = str_starts_with($requestPath, 'dashboard')
                     x-bind:class="menuOpen ? 'block' : 'hidden md:block'"
                 >
                     <a class="nav-item relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
-                        href="<?= esc(site_url('/#themes')) ?>" data-nav-key="themes">
+                        href="<?= esc(site_url('/#themes')) ?>" data-nav-key="themes" x-on:click="menuOpen = false">
                         <?= esc(lang('App.nav_themes')) ?>
                     </a>
+                    <?php if ($requestPath === ''): ?>
+                        <?php foreach ([
+                            'process' => ['anchor' => 'cara-kerja', 'label' => 'App.nav_process'],
+                            'price' => ['anchor' => 'biaya', 'label' => 'App.nav_price'],
+                            'faq' => ['anchor' => 'faq', 'label' => 'App.nav_faq'],
+                        ] as $key => $item): ?>
+                            <a class="nav-item relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700 md:hidden lg:inline-flex"
+                                href="<?= esc(site_url('/#' . $item['anchor'])) ?>" data-nav-key="<?= esc($key, 'attr') ?>" x-on:click="menuOpen = false">
+                                <?= esc(lang($item['label'])) ?>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                     <?php if (auth()->loggedIn()): ?>
                         <a class="nav-item relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
-                            href="<?= esc(url_to('dashboard')) ?>" hx-boost="true" data-nav-key="dashboard">
+                            href="<?= esc(url_to('dashboard')) ?>" hx-boost="true" data-nav-key="dashboard" x-on:click="menuOpen = false">
                             <?= esc(lang('Dashboard.title')) ?>
                             <?php if (str_starts_with(trim(service('request')->getUri()->getPath(), '/'), 'dashboard')): ?>
                                 <span class="nav-active-indicator" aria-hidden="true"></span>
                             <?php endif; ?>
                         </a>
                         <a class="nav-item relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
-                            href="<?= esc(url_to('password-edit')) ?>" hx-boost="true" data-nav-key="password">
+                            href="<?= esc(url_to('password-edit')) ?>" hx-boost="true" data-nav-key="password" x-on:click="menuOpen = false">
                             <?= esc(lang('Auth.changePassword')) ?>
                             <?php if (str_contains(trim(service('request')->getUri()->getPath(), '/'), 'password')): ?>
                                 <span class="nav-active-indicator" aria-hidden="true"></span>
                             <?php endif; ?>
                         </a>
-                        <form id="logout-form" action="<?= esc(same_origin_url((string) url_to('logout'))) ?>" method="post" class="inline-flex">
+                        <form id="logout-form" action="<?= esc(same_origin_url((string) url_to('logout'))) ?>" method="post" class="inline-flex" x-on:submit="menuOpen = false">
                             <?= csrf_field() ?>
                             <button class="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit">
                                 <?= esc(lang('Auth.logout')) ?>
@@ -111,14 +123,14 @@ $robotsDirective = str_starts_with($requestPath, 'dashboard')
                         </form>
                     <?php else: ?>
                         <a class="nav-item relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
-                            href="<?= esc(url_to('login')) ?>" hx-boost="true" data-nav-key="login">
+                            href="<?= esc(url_to('login')) ?>" hx-boost="true" data-nav-key="login" x-on:click="menuOpen = false">
                             <?= esc(lang('Auth.login')) ?>
                             <?php if (trim(service('request')->getUri()->getPath(), '/') === 'login'): ?>
                                 <span class="nav-active-indicator" aria-hidden="true"></span>
                             <?php endif; ?>
                         </a>
                         <a class="nav-item atelier-secondary-action relative inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
-                            href="<?= esc(url_to('register')) ?>" hx-boost="true" data-nav-key="register">
+                            href="<?= esc(url_to('register')) ?>" hx-boost="true" data-nav-key="register" x-on:click="menuOpen = false">
                             <?= esc(lang('Auth.register')) ?>
                             <?php if (trim(service('request')->getUri()->getPath(), '/') === 'register'): ?>
                                 <span class="nav-active-indicator" aria-hidden="true"></span>
@@ -250,5 +262,6 @@ $robotsDirective = str_starts_with($requestPath, 'dashboard')
     <script defer src="/assets/js/foundation.js"></script>
     <script defer src="/assets/js/alpine.min.js"></script>
     <script defer src="/assets/js/pwa.js"></script>
+    <script defer src="/assets/js/payment-notifications.js"></script>
 </body>
 </html>

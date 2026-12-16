@@ -12,9 +12,17 @@ $routes->get('manifest.webmanifest', 'SiteMetadata::manifest', ['as' => 'manifes
 $routes->get('assets/icon.svg', 'SiteMetadata::icon', ['as' => 'icon']);
 $routes->get('offline', 'SiteMetadata::offline', ['as' => 'offline']);
 $routes->get('healthz', 'SiteMetadata::health', ['as' => 'health']);
+$routes->post('webhooks/dana', 'CvPayments::danaWebhook', ['as' => 'cv-payment-dana-webhook']);
+$routes->get('admin', 'CvPayments::admin', ['as' => 'admin', 'filter' => ['session', 'session-credential-version']]);
+$routes->group('api/webhooks', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {
+    $routes->post('dana-mobile', 'DanaMobileWebhookController::receive', ['as' => 'dana-mobile-webhook']);
+    $routes->post('dana-mobile/heartbeat', 'DanaMobileWebhookController::heartbeat', ['as' => 'dana-mobile-heartbeat']);
+});
 
 $routes->get('login', 'AuthLogin::loginView', ['as' => 'login']);
 $routes->post('login', 'AuthLogin::loginAction');
+$routes->post('demo/login', 'AuthLogin::demoLoginAction', ['as' => 'demo-login']);
+$routes->post('demo/admin-login', 'AuthLogin::demoAdminLoginAction', ['as' => 'demo-admin-login']);
 $routes->get('register', 'AuthRegister::registerView', ['as' => 'register']);
 $routes->post('register', 'AuthRegister::registerAction');
 service('auth')->routes($routes, ['except' => ['login', 'register', 'magic-link', 'logout']]);
@@ -52,12 +60,16 @@ $routes->group('dashboard', ['filter' => ['session', 'session-credential-version
     $routes->get('cv/(:segment)/pages', 'CvPreview::pageCount/$1', ['as' => 'cv-page-count']);
     $routes->get('cv/(:segment)/download', 'CvDownload::download/$1', ['as' => 'cv-download']);
     $routes->get('cv/(:segment)/payment', 'CvPayments::checkout/$1', ['as' => 'cv-payment']);
+    $routes->get('cv/(:segment)/payment/status', 'CvPayments::paymentStatus/$1', ['as' => 'cv-payment-status']);
     $routes->post('cv/(:segment)/payment/proof', 'CvPayments::submit/$1', ['as' => 'cv-payment-submit']);
     $routes->get('payments/qr', 'CvPayments::qr', ['as' => 'cv-payment-qr']);
     $routes->get('payments/admin', 'CvPayments::admin', ['as' => 'cv-payment-admin']);
+    $routes->get('payments/admin/status', 'CvPayments::adminStatus', ['as' => 'cv-payment-admin-status']);
     $routes->post('payments/admin/qr', 'CvPayments::uploadQr', ['as' => 'cv-payment-qr-upload']);
     $routes->get('payments/admin/proof/(:segment)', 'CvPayments::proof/$1', ['as' => 'cv-payment-proof']);
     $routes->post('payments/admin/review/(:segment)', 'CvPayments::review/$1', ['as' => 'cv-payment-review']);
+    $routes->post('payments/admin/invoice/(:segment)/review', 'CvPayments::reviewInvoice/$1', ['as' => 'cv-payment-invoice-review']);
+    $routes->post('payments/admin/notifications/(:num)/match', 'CvPayments::matchNotification/$1', ['as' => 'cv-payment-notification-match']);
     $routes->post('cv/(:segment)/photo', 'CvBuilder::uploadPhoto/$1', ['as' => 'cv-photo-upload']);
     $routes->get('cv/(:segment)/photo', 'CvBuilder::photo/$1', ['as' => 'cv-photo']);
     $routes->post('cv/(:segment)/duplicate', 'Dashboard::duplicate/$1', ['as' => 'cv-duplicate']);

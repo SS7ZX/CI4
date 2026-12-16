@@ -44,6 +44,19 @@
             </button>
         </form>
 
+        <?php if ((new \App\Services\DemoAccountService())->isEnabled()): ?>
+            <form action="<?= esc(same_origin_url((string) url_to('demo-login'))) ?>" method="post" class="mt-4 border-t border-line pt-4">
+                <?= csrf_field() ?>
+                <button class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line bg-paper px-4 text-sm font-semibold text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit"><?= esc(lang('Auth.demoLoginAction')) ?></button>
+                <p class="mt-2 text-xs leading-5 text-muted"><?= esc(lang('Auth.demoLoginDescription')) ?></p>
+            </form>
+            <form action="<?= esc(same_origin_url((string) url_to('demo-admin-login'))) ?>" method="post" class="mt-3">
+                <?= csrf_field() ?>
+                <button class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line px-4 text-sm font-semibold text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit"><?= esc(lang('Auth.demoAdminLoginAction')) ?></button>
+                <p class="mt-2 text-xs leading-5 text-muted"><?= esc(lang('Auth.demoAdminLoginDescription')) ?></p>
+            </form>
+        <?php endif; ?>
+
         <div class="mt-5 space-y-2 text-sm">
             <p><a class="font-medium text-accent-900 underline decoration-accent-700 underline-offset-4 hover:text-accent-700" href="<?= esc(url_to('magic-link')) ?>"><?= esc(lang('Auth.forgotPassword')) ?></a></p>
             <?php if (setting('Auth.allowRegistration')): ?>

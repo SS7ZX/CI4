@@ -171,6 +171,16 @@ final class CvBuilder extends BaseController
                 'errors' => $exception->errors(),
                 'csrf'   => csrf_hash(),
             ]);
+        } catch (\Throwable $exception) {
+            log_message('error', 'Autosave CV gagal: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
+
+            return $this->response->setStatusCode(503)->setJSON([
+                'status' => 'error',
+                'error'  => lang('CvBuilder.save_error'),
+                'csrf'   => csrf_hash(),
+            ]);
         }
     }
 

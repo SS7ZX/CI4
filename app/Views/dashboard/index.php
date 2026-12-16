@@ -59,6 +59,12 @@
                 <?php if ($canReviewPayments): ?>
                     <a class="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" href="<?= esc(url_to('cv-payment-admin')) ?>"><?= esc(lang('Payments.admin_title')) ?></a>
                 <?php endif; ?>
+                <?php if ($demoAdminEnabled): ?>
+                    <form action="<?= esc(same_origin_url((string) url_to('demo-admin-login'))) ?>" method="post">
+                        <?= csrf_field() ?>
+                        <button class="inline-flex min-h-10 items-center justify-center rounded-md border border-line px-3 text-sm font-semibold text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700" type="submit"><?= esc(lang('Auth.demoAdminSwitchAction')) ?></button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </header>

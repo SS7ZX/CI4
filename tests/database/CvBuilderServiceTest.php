@@ -138,6 +138,26 @@ final class CvBuilderServiceTest extends CIUnitTestCase
         $this->assertNull($experience['end_date']);
     }
 
+    public function testMissingCollectionPayloadClearsRowsWithoutTypeError(): void
+    {
+        $userId  = $this->createUser('builder-empty-collection@example.test', 'builder-empty-collection');
+        $cvId    = (new CvService())->create($userId, 'CV');
+        $service = new CvBuilderService();
+
+        $service->saveStep($userId, $cvId, 3, [
+            'experiences' => [[
+                'company'    => 'Perusahaan lama',
+                'position'   => 'Analis',
+                'start_date' => '2025-01-01',
+                'is_current' => true,
+            ]],
+        ]);
+        $this->assertSame(1, $this->db->table('cv_experiences')->where('cv_id', $cvId)->countAllResults());
+
+        $service->saveStep($userId, $cvId, 3, []);
+        $this->assertSame(0, $this->db->table('cv_experiences')->where('cv_id', $cvId)->countAllResults());
+    }
+
     public function testAdditionalCollectionsAndSectionVisibilityAndOrderPersist(): void
     {
         $userId  = $this->createUser('builder-additional@example.test', 'builder-additional');

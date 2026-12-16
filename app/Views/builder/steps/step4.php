@@ -5,14 +5,14 @@
         <legend class="px-1 text-sm font-medium"><?= esc(lang('CvBuilder.educations')) ?> <span x-text="index + 1"></span></legend>
         <?php foreach (['institution', 'degree', 'field_of_study', 'gpa'] as $field): ?>
             <div>
-                <label class="mb-1 block text-sm font-medium" x-bind:for="'education-' + index + '-<?= esc($field) ?>"><?= esc(lang('CvBuilder.' . $field)) ?></label>
+                <label class="mb-1 block text-sm font-medium" x-bind:for="'education-' + index + '-<?= esc($field) ?>'"><?= esc(lang('CvBuilder.' . $field)) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'education-' + index + '-<?= esc($field) ?>'" x-model="row.<?= esc($field) ?>" maxlength="<?= ['institution' => 200, 'degree' => 120, 'field_of_study' => 160, 'gpa' => 20][$field] ?>">
                 <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['educations.' + index + '.<?= esc($field) ?>'])" x-text="errors['educations.' + index + '.<?= esc($field) ?>']" role="alert"></p>
             </div>
         <?php endforeach; ?>
         <?php foreach (['start_date', 'end_date'] as $field): ?>
             <div>
-                <label class="mb-1 block text-sm font-medium" x-bind:for="'education-' + index + '-<?= esc($field) ?>"><?= esc(lang('CvBuilder.' . $field)) ?></label>
+                <label class="mb-1 block text-sm font-medium" x-bind:for="'education-' + index + '-<?= esc($field) ?>'"><?= esc(lang('CvBuilder.' . $field)) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'education-' + index + '-<?= esc($field) ?>'" x-model="row.<?= esc($field) ?>" type="date">
                 <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['educations.' + index + '.<?= esc($field) ?>'])" x-text="errors['educations.' + index + '.<?= esc($field) ?>']" role="alert"></p>
             </div>

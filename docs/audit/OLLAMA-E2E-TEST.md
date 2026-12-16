@@ -2,23 +2,24 @@
 
 Panduan pemasangan dan troubleshooting: [OLLAMA-WINDOWS-SETUP.md](./OLLAMA-WINDOWS-SETUP.md)
 
-**Tanggal pengecekan:** 11 Desember 2026  
+**Tanggal pengecekan:** 12 Desember 2026
 **Lingkungan:** Windows, PHP 8.5.13, CodeIgniter 4.7.7, SQLite test database
 
 ## Ringkasan
 
-Pengujian live Ollama kini dapat dijalankan: Ollama versi 0.40.21 terpasang, model `qwen2.5:3b` tersedia dan menghasilkan teks. Pengujian regressi aplikasi juga lulus. Live browser E2E melalui akun sintetis masih dibatasi oleh validasi/CSRF browser pada lingkungan pengujian saat ini; alur HTTP Ollama dan workflow aplikasi telah terbukti terpisah.
+Ollama versi 0.40.21 aktif, model `qwen2.5:3b` tersedia, dan satu cerita sintetis berhasil melewati generator aplikasi sampai menjadi draf. Pengujian AI, workflow, landing page, dan JavaScript juga lulus. Pengujian ini tidak mencakup alur browser yang diautentikasi atau membuktikan kualitas model untuk semua jenis cerita.
 
 | Lapisan | Hasil | Bukti |
 |---|---|---|
 | Konfigurasi AI | Aktif pada lingkungan lokal saat verifikasi | `.env` berisi konfigurasi CV AI; `app/Config/CvAi.php` tetap memiliki default aman `enabled=false` |
 | Endpoint lokal | Reachable | `127.0.0.1:11434/api/tags` mengembalikan model |
 | Executable/service Ollama | Terpasang | Ollama 0.40.21 terdeteksi pada Windows |
-| Unit/stream regresi | Lulus | 28 test, 203 assertions |
-| HTTP aplikasi | Lulus | `/healthz` menghasilkan 200 |
+| AI, workflow, landing page | Lulus | 34 test, 304 assertions |
+| JavaScript regresi | Lulus | 53 test, 0 gagal |
+| HTTP aplikasi | Lulus | `/` dan `/healthz` menghasilkan 200 |
 | Proteksi dashboard | Lulus | `/dashboard` menghasilkan redirect 302 ke `/login` |
 | Live Ollama CLI | Lulus | `ollama run qwen2.5:3b` menghasilkan teks sintetik |
-| Live Ollama HTTP `/api/chat` | Lulus | HTTP response `done=true` dan konten Indonesian |
+| Live generator aplikasi | Lulus | Cerita sintetis diproses melalui `OllamaCvAiDraftGenerator` |
 | Live model inventory | Lulus | `/api/tags` memuat `qwen2.5:3b` |
 
 ## Verifikasi input cerita tambahan
@@ -43,20 +44,20 @@ Probe dibuat terhadap endpoint:
 http://127.0.0.1:11434/api/tags
 ```
 
-Hasil: koneksi aktif ditolak. Ini menunjukkan tidak ada Ollama API yang mendengarkan pada endpoint default saat pengujian.
+Hasil probe ulang: endpoint merespons dan daftar model memuat `qwen2.5:3b`. Catatan probe lama yang mencatat koneksi ditolak sudah tidak menggambarkan kondisi runtime pada verifikasi ini.
 
-### 2. Unit dan workflow regresi
+### 2. AI, workflow, dan landing page
 
-Perintah:
+Perintah PowerShell:
 
 ```powershell
-php -d extension=sqlite3 vendor/bin/phpunit --no-coverage tests/unit/CvAiTest.php tests/feature/CvAiWorkflowTest.php
+.\vendor\bin\phpunit --no-coverage tests\unit\CvAiTest.php tests\feature\CvAiWorkflowTest.php tests\feature\HomeLayoutTest.php
 ```
 
 Hasil:
 
 ```text
-OK (28 tests, 203 assertions)
+OK (34 tests, 304 assertions)
 ```
 
 Area yang tercakup meliputi:
@@ -68,11 +69,17 @@ Area yang tercakup meliputi:
 - parsing respons JSON terstruktur;
 - parsing NDJSON streaming;
 - penolakan stream tanpa marker selesai;
+- penolakan skill yang hanya cocok pada kata umum;
+- penolakan klaim hasil, angka, dan frekuensi tanpa dukungan sumber;
+- pelengkapan butir pengalaman dari tindakan sumber yang belum tercakup respons model;
 - consent sebelum generate;
 - draft tetap transient sebelum save eksplisit;
 - cache `private, no-store`;
 - response SSE dan rotasi token CSRF;
 - ketersediaan model pada `/api/tags` yang dimock.
+- render landing page, FAQ, harga dinamis, metadata, serta contoh cerita-ke-pengalaman tanpa metrik;
+- CTA hero sesuai status login, menu seluler menutup setelah navigasi, dan kontrol formulir tetap terbaca di layar kecil;
+- biaya sekali bayar ditampilkan sebelum pengunjung memulai.
 
 Pengujian ini membuktikan perilaku generator dan workflow pada kasus yang diimplementasikan. Pengujian tidak membuktikan model Ollama nyata menghasilkan output yang benar pada host saat ini.
 
@@ -126,28 +133,24 @@ content=respons sintetis berbahasa Indonesia
 
 Pada proses pengujian, Ollama melaporkan model menggunakan `100% CPU`; model tidak menjalankan GPU dalam probe ini.
 
-### 5. Live ATS quality probe
+### 5. Live model melalui generator aplikasi
 
-Probe sintetik meminta draf untuk Koordinator Proyek dengan cerita mengelola proyek perangkat lunak, laporan berkala, jadwal kerja, progres tim, rapat, dokumentasi, Excel, dan CodeIgniter.
+Tes integrasi opsional menjalankan satu cerita sintetis melalui generator dan Ollama yang aktif:
 
-Respons live terstruktur, tetapi model menghasilkan summary satu kalimat, education kosong, skills kosong, dan headline lebih luas daripada target role. Respons tersebut tidak dikembalikan apa adanya:
+```powershell
+$env:CV_AI_LIVE_TEST = 'true'
+.\vendor\bin\phpunit --no-coverage tests\integration\OllamaCvAiLiveTest.php
+Remove-Item Env:\CV_AI_LIVE_TEST
+```
 
-- `targetRole` menjadi headline final;
-- summary pendek atau tidak grounded diganti fallback ATS berbasis fakta;
-- experience kosong diganti dengan faktualitas dari kalimat cerita;
-- education hanya dibuat bila cerita memiliki pola pendidikan;
-- skills digabungkan dari output model dan daftar keahlian yang memang ditemukan pada cerita;
-- hasil akhir tetap melewati validator profesi dan grounding.
+Hasil verifikasi saat ini: `OK (1 test, 9 assertions)`. Draf mempertahankan target `Koordinator Proyek`, memuat tindakan kerja yang belum dicakup jawaban model, menormalisasi Excel menjadi `Microsoft Excel`, dan tidak menyertakan klaim efisiensi yang tidak terdapat dalam cerita.
 
-Ini menghasilkan output yang tidak kosong dan dapat ditinjau. Ini bukan bukti ATS pass rate atau kualitas perekrut.
+Pada probe langsung sebelumnya, model menggabungkan tindakan menjadi butir panjang dan menambahkan istilah “teknologi” serta klaim “secara efisien”. Generator kini memecah tindakan, melengkapi tugas yang hilang dari cerita, menolak keterampilan yang hanya cocok pada istilah umum, dan menyaring klaim hasil atau frekuensi yang tidak disebutkan. Satu contoh live ini memverifikasi integrasi generator, bukan menjamin ketepatan semantik model pada setiap cerita atau menjamin lolos ATS.
 
 ## Batas bukti
 
 Belum terbukti:
 
-- Ollama executable terpasang atau berjalan;
-- model `qwen2.5:3b` tersedia;
-- `/api/chat` menerima dan mengembalikan draft berbahasa Indonesia;
 - SSE benar-benar dialirkan browser;
 - redaksi menjamin seluruh PII tidak terungkap;
 - logging, telemetry, atau retensi Ollama sesuai kebijakan operasional;

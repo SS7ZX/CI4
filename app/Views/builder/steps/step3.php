@@ -5,14 +5,14 @@
         <legend class="px-1 text-sm font-medium"><?= esc(lang('CvBuilder.experiences')) ?> <span x-text="index + 1"></span></legend>
         <?php foreach (['company' => 'company', 'position' => 'position', 'location' => 'location'] as $field => $label): ?>
             <div>
-                <label class="mb-1 block text-sm font-medium" x-bind:for="'experience-' + index + '-<?= esc($field) ?>"><?= esc(lang('CvBuilder.' . $label)) ?></label>
+                <label class="mb-1 block text-sm font-medium" x-bind:for="'experience-' + index + '-<?= esc($field) ?>'"><?= esc(lang('CvBuilder.' . $label)) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'experience-' + index + '-<?= esc($field) ?>'" x-model="row.<?= esc($field) ?>" maxlength="<?= $field === 'company' || $field === 'position' ? '160' : '160' ?>">
                 <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['experiences.' + index + '.<?= esc($field) ?>'])" x-text="errors['experiences.' + index + '.<?= esc($field) ?>']" role="alert"></p>
             </div>
         <?php endforeach; ?>
         <?php foreach (['start_date', 'end_date'] as $field): ?>
             <div x-bind:class="<?= $field === 'end_date' ? 'row.is_current ? \'hidden\' : \'\'' : '\'\' ' ?>">
-                <label class="mb-1 block text-sm font-medium" x-bind:for="'experience-' + index + '-<?= esc($field) ?>"><?= esc(lang('CvBuilder.' . $field)) ?></label>
+                <label class="mb-1 block text-sm font-medium" x-bind:for="'experience-' + index + '-<?= esc($field) ?>'"><?= esc(lang('CvBuilder.' . $field)) ?></label>
                 <input class="min-h-11 w-full rounded-md border border-line px-3" x-bind:id="'experience-' + index + '-<?= esc($field) ?>'" x-model="row.<?= esc($field) ?>" type="date">
                 <p class="mt-1 text-sm text-red-800" x-bind:hidden="!(errors['experiences.' + index + '.<?= esc($field) ?>'])" x-text="errors['experiences.' + index + '.<?= esc($field) ?>']" role="alert"></p>
             </div>

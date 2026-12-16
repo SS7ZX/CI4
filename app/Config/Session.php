@@ -5,6 +5,8 @@ namespace Config;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Session\Handlers\BaseHandler;
 use CodeIgniter\Session\Handlers\FileHandler;
+use CodeIgniter\Session\Handlers\RedisHandler as RedisSessionHandler;
+use InvalidArgumentException;
 
 class Session extends BaseConfig
 {
@@ -125,4 +127,23 @@ class Session extends BaseConfig
      * seconds.
      */
     public int $lockMaxRetries = 300;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $driver = trim((string) env('session.driver', $this->driver));
+        if (! in_array($driver, [FileHandler::class, RedisSessionHandler::class], true)) {
+            throw new InvalidArgumentException('session.driver harus menggunakan FileHandler atau RedisHandler.');
+        }
+        $this->driver = $driver;
+        $this->savePath = trim((string) env('session.savePath', $this->savePath));
+
+        if ($this->driver === RedisSessionHandler::class) {
+            $url = parse_url($this->savePath);
+            if (! is_array($url) || ! isset($url['host'])) {
+                throw new InvalidArgumentException('session.savePath harus berupa URL koneksi Redis yang valid.');
+            }
+        }
+    }
 }

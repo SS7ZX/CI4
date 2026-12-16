@@ -22,6 +22,9 @@ Generated from the registered CodeIgniter route table and reviewed route/filter 
 | `GET /assets/icon.svg` | Public | N/A | None found | N/A | Public icon |
 | `GET /offline` | Public | N/A | None found | N/A | Public offline fallback |
 | `GET /healthz` | Public | N/A | None found | N/A | Public lightweight health response |
+| `POST /webhooks/dana` | Public provider callback | Exempt from global CSRF on this exact path; authenticated by the currently configured HMAC check | None found | N/A | **Official-provider scaffold only**: valid signatures receive `503` because the official event/order/amount contract and payment update flow are not implemented. Keep `DANA_PAYMENT_ENABLED=false`. |
+| `POST /api/webhooks/dana-mobile` | Public device callback | Exempt from global CSRF on this exact path; authenticated by `X-Webhook-Secret` | 120 per 60 seconds per IP | N/A | MacroDroid notification becomes a payment candidate or an unmatched/ignored log. It never approves payment or unlocks a CV download. |
+| `POST /api/webhooks/dana-mobile/heartbeat` | Public device health ping | Exempt from global CSRF on this exact path; authenticated by `X-Webhook-Secret` | 20 per 60 seconds per IP | N/A | Updates a 10-minute listener-online marker in the configured cache. Share cache across application replicas. |
 | `GET /login`, `POST /login` | Public | POST: Global CSRF | AuthRates | N/A | Authentication flow |
 | `GET /register`, `POST /register` | Public | POST: Global CSRF | AuthRates | N/A | Account registration |
 | `GET /auth/a/show`, `POST /auth/a/handle`, `POST /auth/a/verify` | Shield action flow | POST: Global CSRF | None found | N/A | Session action context, not a CV resource |
@@ -58,12 +61,16 @@ Generated from the registered CodeIgniter route table and reviewed route/filter 
 | `GET /dashboard/cv/(:segment)/pages` | Session | N/A | 12 per 60 seconds | No role check evidenced | Page-count operation checks ownership |
 | `GET /dashboard/cv/(:segment)/download` | Session | N/A | 5 per 60 seconds | No role check evidenced | Download checks CV ownership and payment state |
 | `GET /dashboard/cv/(:segment)/payment` | Session | N/A | None found | No role check evidenced | Checkout is CV-owner scoped |
+| `GET /dashboard/cv/(:segment)/payment/status` | Session | N/A | None found | No role check evidenced | Private no-store status response is CV-owner scoped |
 | `POST /dashboard/cv/(:segment)/payment/proof` | Session | Global CSRF | 5 per hour | No role check evidenced | Proof submission is CV-owner scoped |
 | `GET /dashboard/payments/qr` | Session | N/A | None found | No role check evidenced | QR retrieval for authenticated users |
 | `GET /dashboard/payments/admin` | Session | N/A | None found | Admin check in handler | Admin payment queue |
+| `GET /dashboard/payments/admin/status` | Session | N/A | None found | Admin check in handler | Private no-store pending count; counts all pending rows separately from the 50-row admin list |
 | `POST /dashboard/payments/admin/qr` | Session | Global CSRF | None found | Admin check in handler | Admin QR upload |
 | `GET /dashboard/payments/admin/proof/(:segment)` | Session | N/A | None found | Admin check in handler | Admin-only proof retrieval |
 | `POST /dashboard/payments/admin/review/(:segment)` | Session | Global CSRF | None found | Admin check in handler | Admin-only approval/rejection |
+| `POST /dashboard/payments/admin/invoice/(:segment)/review` | Session | Global CSRF | None found | Admin check in handler | Admin-only confirmation/rejection of a reported invoice candidate |
+| `POST /dashboard/payments/admin/notifications/(:num)/match` | Session | Global CSRF | None found | Admin check in handler | Links an unmatched notification to an invoice as a candidate; separate admin confirmation is still required |
 | `GET /dashboard/password` | Session | N/A | None found | No role check evidenced | Current user's account |
 | `POST /dashboard/password` | Session | Global CSRF | None found | No role check evidenced | Current password required for update |
 
@@ -93,6 +100,8 @@ Generated from the registered CodeIgniter route table and reviewed route/filter 
 - Password reset/change alters the stored password hash; a later dashboard request rejects sessions carrying a fingerprint for the previous hash. Remember-me tokens are purged after password reset. Existing pre-deployment sessions without a fingerprint will need to sign in again.
 - Global CSRF is configured; POST and DELETE routes are marked accordingly. This matrix does not prove browser-level token rotation or multi-tab behavior.
 - Admin payment routes call an admin guard before performing the corresponding action.
+- Mobile notification matching is advisory only: even a matching amount leaves the invoice awaiting admin confirmation; the official DANA callback remains an unimplemented, fail-closed scaffold.
+- Mobile webhook rate limits and listener heartbeat use the configured cache/throttler stores. Multi-replica deployments need shared stores and staging verification.
 - Owner-scoped CV operations use the current user ID and owner-scoped service loads according to the reviewed handler/service paths.
 - PostgreSQL RLS is enabled without policies; it is not counted as a user-isolation control.
 - The read-only security review did not verify a missing route authentication, owner check, or admin-role check. Detailed proof and live behavior remain subject to regression tests in later phases.

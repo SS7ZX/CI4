@@ -67,13 +67,11 @@ final class HealthTest extends CIUnitTestCase
         );
     }
 
-    public function testCspAllowsDevelopmentPortsForLocalForms(): void
+    public function testCspRestrictsFormActionsToSameOrigin(): void
     {
         $config = new ContentSecurityPolicy();
 
-        $this->assertContains('http://127.0.0.1:8088', $config->formAction);
-        $this->assertContains('http://127.0.0.1:8080', $config->formAction);
-        $this->assertContains('self', $config->formAction);
+        $this->assertSame('self', $config->formAction);
     }
 
     public function testPlaceholderAndIncompleteSmtpAreRejected(): void

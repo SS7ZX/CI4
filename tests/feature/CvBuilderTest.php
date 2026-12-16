@@ -118,6 +118,31 @@ final class CvBuilderTest extends CIUnitTestCase
         }
     }
 
+    public function testExperienceAndEducationLabelsHaveValidAlpineBindings(): void
+    {
+        $userId = $this->createUser('builder-bindings@example.test', 'builder-bindings');
+        $cvId = (new CvService())->create($userId, 'CV label');
+        auth()->loginById($userId);
+        $this->withSession($_SESSION);
+
+        $experience = $this->get('/dashboard/cv/' . $cvId . '/step/3');
+        $experience->assertOK();
+        $this->assertStringContainsString(
+            "x-bind:for=\"'experience-' + index + '-company'\"",
+            $experience->getBody(),
+        );
+
+        $this->withSession($_SESSION);
+        $education = $this->get('/dashboard/cv/' . $cvId . '/step/4');
+        $education->assertOK();
+        $this->assertStringContainsString(
+            "x-bind:for=\"'education-' + index + '-institution'\"",
+            $education->getBody(),
+        );
+
+        auth()->logout();
+    }
+
     private function createUser(string $email, string $username): int
     {
         $users = model(UserModel::class);

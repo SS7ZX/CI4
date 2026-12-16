@@ -43,6 +43,9 @@ final class HomeLayoutTest extends CIUnitTestCase
         );
         $result->assertSee('data-command-palette');
         $result->assertSee('data-theme-toggle');
+        $result->assertSee('data-home-primary-action');
+        $result->assertSee('Buat akun untuk menyimpan dan melanjutkan draf.');
+        $this->assertStringContainsString('x-on:click="menuOpen = false"', $result->getBody());
         $navigationPosition = strpos($result->getBody(), 'id="main-navigation"');
         $themeTogglePosition = strpos($result->getBody(), 'data-theme-toggle');
         $this->assertNotFalse($navigationPosition);
@@ -52,12 +55,39 @@ final class HomeLayoutTest extends CIUnitTestCase
         $this->assertStringContainsString('role="listbox"', $result->getBody());
         $this->assertStringContainsString('aria-live="polite"', $result->getBody());
         $result->assertSee('data-reveal');
-        $result->assertSee('CV profesional, disusun dari pengalaman Anda.');
+        $result->assertSee('Susun pengalaman kerja menjadi CV yang jelas.');
+        $result->assertSee('Pelajari alur kerja');
+        $result->assertSee('Dari cerita kerja menjadi butir yang mudah ditinjau.');
+        $result->assertSee('Contoh ilustratif, bukan data pengguna atau klaim hasil otomatis.');
+        $result->assertSee('Gunakan AI hanya jika Anda memilihnya.');
+        $result->assertSee('Apakah CV Maker menjamin CV lolos ATS?');
+        $result->assertSee('Penyamaran otomatis dapat melewatkan data pribadi.');
+        $result->assertSee('bukti pembayaran diperiksa secara manual.');
+        $result->assertSee('Biaya unduhan');
         $result->assertSee('Mulai buat CV');
-        $result->assertSee('Susun CV untuk manusia dan sistem pelacakan pelamar.');
-        $result->assertSee('Rapikan ringkasan dari pengalaman Anda.');
         $result->assertSee('Pilih format yang sesuai dengan posisi.');
-        $result->assertSee('Struktur ramah ATS');
+        $this->assertStringContainsString('id="cara-kerja"', $result->getBody());
+        $this->assertStringContainsString('href="' . esc(site_url('/#cara-kerja')) . '" data-nav-key="process"', $result->getBody());
+        $this->assertStringContainsString('href="' . esc(site_url('/#biaya')) . '" data-nav-key="price"', $result->getBody());
+        $this->assertStringContainsString('href="' . esc(site_url('/#faq')) . '" data-nav-key="faq"', $result->getBody());
+        $this->assertStringContainsString('id="biaya"', $result->getBody());
+        $this->assertStringContainsString('id="faq"', $result->getBody());
+        $primaryActionPosition = strpos($result->getBody(), 'data-home-primary-action');
+        $processPosition = strpos($result->getBody(), 'id="cara-kerja"');
+        $faqPosition = strpos($result->getBody(), 'id="faq"');
+        $finalActionPosition = strpos($result->getBody(), 'id="mulai"');
+        $this->assertNotFalse($primaryActionPosition);
+        $this->assertNotFalse($processPosition);
+        $this->assertNotFalse($faqPosition);
+        $this->assertNotFalse($finalActionPosition);
+        $this->assertLessThan($processPosition, $primaryActionPosition);
+        $this->assertLessThan($finalActionPosition, $faqPosition);
+        $this->assertStringContainsString(
+            'href="' . esc(url_to('register')) . '" data-home-primary-action',
+            $result->getBody(),
+        );
+        $currentPrice = number_format(config(\Config\CvPayments::class)->priceIdr, 0, ',', '.');
+        $this->assertStringContainsString('Rp ' . $currentPrice . ' per CV', $result->getBody());
         preg_match_all('/class="theme-preview(?:\\s|")/', $result->getBody(), $matches);
         $this->assertSame(22, count($matches[0]));
         preg_match_all('/class="theme-preview theme-preview--featured(?:\\s|")/', $result->getBody(), $featuredPreviews);
@@ -77,10 +107,36 @@ final class HomeLayoutTest extends CIUnitTestCase
         $response->getCSP()->finalize($response);
         $this->assertStringContainsString("default-src 'self'", $response->getHeaderLine('Content-Security-Policy'));
         $this->assertStringContainsString("script-src-attr 'none'", $response->getHeaderLine('Content-Security-Policy'));
+        $this->assertStringContainsString("form-action 'self'", $response->getHeaderLine('Content-Security-Policy'));
+        $this->assertStringNotContainsString('http://localhost:', $response->getHeaderLine('Content-Security-Policy'));
+        $this->assertStringNotContainsString('http://127.0.0.1:', $response->getHeaderLine('Content-Security-Policy'));
         $this->assertSame('nosniff', $result->response()->getHeaderLine('X-Content-Type-Options'));
         $this->assertSame('same-origin', $result->response()->getHeaderLine('Referrer-Policy'));
         $this->assertSame('camera=(), microphone=(), geolocation=(), payment=()', $result->response()->getHeaderLine('Permissions-Policy'));
         $this->assertSame('same-origin', $result->response()->getHeaderLine('Cross-Origin-Opener-Policy'));
+    }
+
+    public function testHomePageForSignedInUserLinksToDashboardAndUsesAccountCopy(): void
+    {
+        $users = model(UserModel::class);
+        $user = $users->createNewUser([
+            'username' => 'home-cta-state',
+            'email' => 'home-cta-state@example.test',
+            'password' => 'AmanSekali!123',
+        ]);
+        $users->save($user);
+        auth()->loginById($users->getInsertID());
+        $this->withSession($_SESSION);
+
+        $result = $this->get('/');
+
+        $result->assertOK();
+        $result->assertSee('Draf tersimpan di akun Anda dan dapat dilanjutkan dari dashboard.');
+        $this->assertStringNotContainsString('Buat akun untuk menyimpan dan melanjutkan draf.', $result->getBody());
+        $this->assertStringContainsString(
+            'href="' . esc(url_to('dashboard')) . '" data-home-primary-action',
+            $result->getBody(),
+        );
     }
 
     public function testLogoutIsCsrfProtectedPost(): void

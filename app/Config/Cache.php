@@ -127,7 +127,7 @@ class Cache extends BaseConfig
         'host'       => '127.0.0.1',
         'password'   => null,
         'port'       => 6379,
-        'timeout'    => 0,
+        'timeout'    => 1,
         'async'      => false, // specific to Predis and ignored by the native Redis extension
         'persistent' => false,
         'database'   => 0,
@@ -152,6 +152,27 @@ class Cache extends BaseConfig
         'redis'     => RedisHandler::class,
         'wincache'  => WincacheHandler::class,
     ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->handler = trim((string) env('cache.handler', $this->handler));
+        $this->backupHandler = trim((string) env('cache.backupHandler', $this->backupHandler));
+        $this->prefix = (string) env('cache.prefix', $this->prefix);
+        $this->file['storePath'] = (string) env('cache.file.storePath', $this->file['storePath']);
+
+        $this->redis['host'] = trim((string) env('cache.redis.host', $this->redis['host']));
+        $this->redis['port'] = (int) env('cache.redis.port', $this->redis['port']);
+        $this->redis['timeout'] = (int) env('cache.redis.timeout', $this->redis['timeout']);
+        $this->redis['database'] = (int) env('cache.redis.database', $this->redis['database']);
+        $this->redis['persistent'] = filter_var(
+            env('cache.redis.persistent', $this->redis['persistent']),
+            FILTER_VALIDATE_BOOLEAN,
+        );
+        $password = env('cache.redis.password', null);
+        $this->redis['password'] = is_string($password) && $password !== '' ? $password : null;
+    }
 
     /**
      * --------------------------------------------------------------------------

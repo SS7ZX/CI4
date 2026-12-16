@@ -171,3 +171,34 @@
 - Re-ran `composer check`: Composer validation and audit passed; PHPUnit passed with 138 tests and 1,158 assertions; route inventory completed. PHP still emits a harmless warning that SQLite is already loaded by this machine's PHP configuration.
 - `git diff --check` passed; Git emitted only existing line-ending normalization warnings.
 - No production/staging database, `.env` contents, credentials, or external provider were accessed. PostgreSQL DDL, RLS policy behavior, migration execution, and concurrent transactions remain unverified against a live PostgreSQL target.
+
+## Current-session revalidation (2026-12-12)
+
+- The worktree was already dirty before this revalidation. Existing feature/audit changes were preserved; no production or staging service, credential, user data, paid provider, or live database was accessed.
+- Updated the landing-page navigation with localized anchors for workflow, download cost, and FAQ. The price section now exposes the `#biaya` destination. Browser checks confirmed the desktop cost link and the mobile FAQ link reach their matching sections.
+- Audited the Ollama generator's response typing. It now validates string-keyed response records before reading nested fields, rejects malformed structured/stream envelopes through the normal `invalid_response` path, and uses PHP's available `gethostbynamel()` resolver to pin approved hostnames to validated local IPv4 addresses. This runtime exposes no `getaddrinfo()` function.
+- Added regression cases for malformed structured and streamed Ollama message envelopes. `CvAiTest` passes with 24 tests and 135 assertions; focused PHPStan analysis of `OllamaCvAiDraftGenerator.php` reports no errors.
+- `composer check` passed: manifest validation, Composer audit, 147 PHP tests / 1,231 assertions, and route inventory. One optional live Ollama integration test was skipped because `CV_AI_LIVE_TEST` was not enabled. The local PHP CLI reports a duplicate SQLite module warning; tests still pass.
+- `npm run check` passed: production asset build and 53 JavaScript tests. `npm audit --audit-level=low` reported zero vulnerabilities. `git diff --check` passed.
+- Whole-application maximum-level PHPStan remains non-clean: this run found 1,000+ diagnostics and the formatter capped output at 1,000. No baseline or broad suppressions were introduced. The focused changed AI generator is clean.
+- Live Ollama behavior, PostgreSQL/Supavisor concurrency, production TLS/proxy/cache behavior, real multi-tab browser behavior, provider contracts, backup/restore, retention, and deployment remain unverified.
+
+## Current-session audit (2026-12-14)
+
+- The worktree had additional payment/DANA and browser-notification changes. They were reviewed in place; unrelated files and the untracked zero-byte `database.db` were preserved.
+- `composer audit` found two medium advisories affecting locked `masterminds/html5` 2.11.0. Updated the compatible lockfile to 2.13.0; Composer audit is now clean. npm audit is clean.
+- DANA's valid-signature callback previously returned HTTP 202 without processing the event. It now returns 503 until the official event/order/amount verification and payment state transition are implemented. The exact callback path is the only CSRF exception. README documents that DANA is a scaffold, must stay disabled, and is not production-ready.
+- Fixed `AddDanaPaymentIntegration::down()` so it drops its added columns on SQLite as well as PostgreSQL. Added a feature regression that performs down/check/up on the isolated SQLite test database.
+- Moved notification prompt and admin notification strings into `app/Language/id/Payments.php`, escaped into payment page data attributes, and added a JS regression that prevents hardcoded user-facing notification copy.
+- Admin notification polling previously derived its count from the UI query capped at 50. It now uses an independent count query; a regression inserts 51 pending rows and verifies `pending_count=51` while the admin queue remains capped at 50.
+- Focused `CvPaymentTest`: 7 tests / 42 assertions passed. Final `composer check`: 152 PHP tests / 1,249 assertions passed with one opt-in Ollama test skipped; manifest validation, Composer audit, and route listing passed. `npm run check`: asset build and 54 JavaScript tests passed. `npm audit`: zero advisories. PHP syntax scan: 253 application files valid; `git diff --check` passed.
+- Focused PHPStan for `OllamaCvAiDraftGenerator.php` is clean. The combined payment/controller/migration run reports 92 findings due to absent CodeIgniter helper/bootstrap stubs; the whole application PHPStan check remains non-clean and no baseline/suppression was added.
+- No live DANA/Ollama, PostgreSQL, staging/production, external provider, or private user data was accessed. DANA protocol compatibility and production DB/deployment behavior remain unverified.
+
+## Current-session payment listener continuation (2026-12-14)
+
+- Fixed the JavaScript polling regression assertion to match the named `statusTimer` interval and its callback; it no longer assumes the removed inline `setInterval` expression.
+- Updated the route matrix, deployment checklist, findings, and final report to document the Android listener as a candidate-only source. Admin confirmation against DANA remains required before invoice approval/download access.
+- `composer check`: passed, including Composer validation/audit and route inventory; PHPUnit passed with 156 tests / 1,300 assertions, one opt-in Ollama test skipped. PHP CLI emitted a duplicate `sqlite3` module warning.
+- `npm run check`: passed with a production asset build and 54 JavaScript tests. `npm audit --audit-level=low` found zero vulnerabilities.
+- No production/staging deployment, live DANA/MacroDroid device test, or PostgreSQL/Supavisor concurrency test was performed. Shared-cache operation and migration behavior still require target-environment verification.

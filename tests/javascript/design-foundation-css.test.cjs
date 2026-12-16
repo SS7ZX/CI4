@@ -140,3 +140,19 @@ test('brass primary buttons keep readable ink text in both themes', () => {
         /html\[data-theme="dark"\]\s+\.bg-accent-700\.text-white:hover,[\s\S]*?background-color:\s*var\(--color-accent-button-hover\)/,
     );
 });
+
+test('mobile form fields use readable text without triggering browser zoom', () => {
+    const mobileBlockStart = css.lastIndexOf('@media (max-width: 639px)');
+    const formRuleStart = css.indexOf('input:not([type="hidden"])', mobileBlockStart);
+    const formRuleEnd = css.indexOf('}', formRuleStart);
+
+    assert.ok(mobileBlockStart >= 0, 'mobile breakpoint must exist in the compiled stylesheet');
+    assert.ok(formRuleStart > mobileBlockStart, 'mobile form control rules must be present in the compiled stylesheet');
+    const formRule = css.slice(formRuleStart, formRuleEnd);
+    assert.ok(formRuleEnd > formRuleStart, 'mobile form control rule must be closed');
+    assert.match(formRule, /select/);
+    assert.match(formRule, /textarea/);
+    assert.match(formRule, /font-size:\s*1rem/);
+    assert.match(formRule, /:not\(\[type="checkbox"\]\)/);
+    assert.match(formRule, /:not\(\[type="radio"\]\)/);
+});

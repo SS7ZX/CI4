@@ -10,27 +10,32 @@ use RuntimeException;
 
 final class CvExampleSeeder extends Seeder
 {
-    private const SAMPLE_EMAIL = 'cv-contoh@example.test';
+    public const SAMPLE_EMAIL = 'cv-contoh@example.test';
     private const SAMPLE_TITLE = 'CV Contoh - Administrasi dan Keuangan';
 
     public function run(): void
+    {
+        $this->seedDemoAccount(self::SAMPLE_EMAIL, 'cv-contoh');
+    }
+
+    public function seedDemoAccount(string $email, string $username): void
     {
         if (ENVIRONMENT === 'production') {
             throw new RuntimeException('Seeder CV contoh hanya boleh dijalankan di luar production.');
         }
 
         $userModel = new UserModel();
-        $user = $userModel->findByCredentials(['email' => self::SAMPLE_EMAIL]);
+        $user = $userModel->findByCredentials(['email' => $email]);
 
         if ($user === null) {
             $user = $userModel->createNewUser([
-                'username' => 'cv-contoh',
-                'email'    => self::SAMPLE_EMAIL,
+                'username' => $username,
+                'email'    => $email,
                 'password' => bin2hex(random_bytes(24)),
                 'active'   => true,
             ]);
             $userModel->save($user);
-            $user = $userModel->findByCredentials(['email' => self::SAMPLE_EMAIL]);
+            $user = $userModel->findByCredentials(['email' => $email]);
         }
 
         if ($user === null || $user->id === null) {
@@ -48,6 +53,7 @@ final class CvExampleSeeder extends Seeder
         }
 
         $cvId = $this->uuid();
+        $timestamp = date('Y-m-d H:i:s');
         $this->db->table('cvs')->insert([
             'id'           => $cvId,
             'user_id'      => $user->id,
@@ -59,6 +65,8 @@ final class CvExampleSeeder extends Seeder
             'accent_color' => '#245B65',
             'settings'     => $this->json(['show_photo' => false]),
             'last_step'    => 8,
+            'created_at'   => $timestamp,
+            'updated_at'   => $timestamp,
         ]);
 
         $this->insert('cv_profiles', [
@@ -220,6 +228,12 @@ final class CvExampleSeeder extends Seeder
      */
     private function insert(string $table, array $row): void
     {
+        $timestamp = date('Y-m-d H:i:s');
+        $row += [
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ];
+
         $this->db->table($table)->insert($row);
     }
 
